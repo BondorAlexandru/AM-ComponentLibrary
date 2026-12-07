@@ -27,6 +27,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { cn } from '../lib/cn.js'
 import { pop } from '../motion/variants.js'
 import { useVariants } from '../motion/components.js'
+import { useComponentSlots, withSlot } from '../theme.js'
 
 /** Lightweight popover — click to open, click-away or Escape to close. */
 export function Popover({
@@ -43,6 +44,7 @@ export function Popover({
   className?: string
 }) {
   const [open, setOpen] = useState(false)
+  const slots = useComponentSlots('Popover')
   const panelVariants = useVariants(pop)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -71,6 +73,7 @@ export function Popover({
               'bg-surface border-hairline absolute z-40 mt-2 overflow-hidden rounded-card border p-1.5 shadow-raised',
               align === 'right' ? 'right-0' : 'left-0',
               width,
+              slots.panel,
             )}
             variants={panelVariants}
             initial="hidden"
@@ -99,6 +102,7 @@ export function MenuItem({
   danger?: boolean
   active?: boolean
 }) {
+  const slots = useComponentSlots('Popover')
   return (
     <button
       type="button"
@@ -107,6 +111,8 @@ export function MenuItem({
         'flex w-full items-center gap-2.5 rounded-[var(--am-radius-control,8px)] px-2.5 py-[7px] text-left text-[13px] transition-colors',
         danger ? 'text-accent-text hover:bg-accent-soft' : 'text-ink-2 hover:bg-input hover:text-ink',
         active && 'bg-input text-ink font-medium',
+        slots.item,
+        active && slots.itemActive,
       )}
     >
       {icon && <span className="shrink-0 opacity-70">{icon}</span>}
@@ -116,13 +122,15 @@ export function MenuItem({
 }
 
 export function MenuLabel({ children }: { children: ReactNode }) {
+  const slots = useComponentSlots('Popover')
   return (
-    <div className="text-ink-3 px-2.5 pt-2 pb-1 text-[10.5px] font-semibold tracking-[0.06em] uppercase">
+    <div className={withSlot('text-ink-3 px-2.5 pt-2 pb-1 text-[10.5px] font-semibold tracking-[0.06em] uppercase', slots.label)}>
       {children}
     </div>
   )
 }
 
 export function MenuSeparator() {
-  return <div className="bg-hairline my-1.5 h-px" />
+  const slots = useComponentSlots('Popover')
+  return <div className={withSlot('bg-hairline my-1.5 h-px', slots.separator)} />
 }

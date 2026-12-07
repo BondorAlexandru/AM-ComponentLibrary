@@ -36,7 +36,7 @@ export declare function Drawer({ open, onClose, children, width, label, classNam
      */
     dismissible?: boolean;
 }): import("react").ReactPortal | null;
-export declare function Modal({ open, onClose, title, description, children, footer, width, className, dismissible, }: {
+export interface ModalProps {
     open: boolean;
     onClose: () => void;
     title: string;
@@ -52,5 +52,12 @@ export declare function Modal({ open, onClose, title, description, children, foo
      * Use it while something is saving or uploading.
      */
     dismissible?: boolean;
-}): import("react").ReactPortal | null;
+    /**
+     * The glyph inside the header close button. Defaults to the library's `X`
+     * at 16px. Settable app-wide through the theme:
+     * `components.Modal.defaultProps.closeIcon`.
+     */
+    closeIcon?: ReactNode;
+}
+export declare function Modal(inProps: ModalProps): import("react").ReactPortal | null;
 //# sourceMappingURL=Overlay.d.ts.map

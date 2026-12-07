@@ -4,14 +4,22 @@ import {
   Badge,
   Button,
   Card,
+  Dropdown,
   GEOMETRY_TOKENS,
   IconButton,
+  MenuItem,
+  MenuLabel,
+  MenuSeparator,
+  Modal,
+  Popover,
+  SegmentedControl,
   Slot,
+  Tabs,
   buttonVariants,
   cn,
   type AmUiTheme,
 } from '@am/ui'
-import { ArrowUpRight, Plus } from '@am/ui/icons'
+import { ArrowUpRight, Plus, XCircle } from '@am/ui/icons'
 import type { DocEntry } from '../types.ts'
 
 /**
@@ -107,12 +115,124 @@ function ThemeDemo() {
   )
 }
 
+/**
+ * Layer 2b — theme slots. One theme object restyles the inside of six compound
+ * components. Every class here is a token role or a literal Tailwind can see.
+ */
+const SLOT_THEME: AmUiTheme = {
+  components: {
+    Modal: {
+      defaultProps: { closeIcon: <XCircle size={18} /> },
+      slots: {
+        scrim: 'backdrop-blur-sm',
+        panel: 'rounded-[24px] border border-hairline',
+        header: 'border-b border-hairline pb-3',
+        title: 'text-[22px] font-bold tracking-[-0.02em]',
+        footer: 'border-t-0 pt-2',
+        close: 'rounded-full',
+      },
+    },
+    Tabs: {
+      slots: { root: 'border-b-0', list: 'gap-2 sm:gap-2', tab: 'rounded-full px-3', tabActive: 'bg-accent-soft', indicator: 'hidden' },
+    },
+    SegmentedControl: {
+      slots: {
+        root: 'rounded-full border border-hairline p-1',
+        option: 'rounded-full',
+        indicator: 'rounded-full',
+        boxedOptionActive: 'font-semibold',
+      },
+    },
+    Popover: { slots: { panel: 'rounded-[18px] p-2', item: 'rounded-full', itemActive: 'bg-accent-soft text-accent-text', label: 'normal-case tracking-normal text-[12px]' } },
+    Dropdown: { slots: { trigger: 'rounded-full', panel: 'rounded-[18px]', option: 'rounded-full', optionActive: 'font-semibold' } },
+  },
+}
+
+const SLOT_ITEMS = [
+  { id: 'all', label: 'All' },
+  { id: 'live', label: 'Live' },
+  { id: 'draft', label: 'Drafts' },
+]
+
+function SlotModalDemo() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>Open modal</Button>
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Rename campaign"
+        description="Header, title, panel, scrim, footer and the close icon all come from the theme."
+        footer={
+          <>
+            <Button variant="secondary" size="sm" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button size="sm" onClick={() => setOpen(false)}>Save</Button>
+          </>
+        }
+      >
+        <p className="text-ink-2 text-[13px]">The body keeps its default padding — the theme left the body slot unset.</p>
+      </Modal>
+    </>
+  )
+}
+
+function SlotSpecimens() {
+  const [tab, setTab] = useState('all')
+  const [seg, setSeg] = useState('live')
+  const [box, setBox] = useState('draft')
+  const [pick, setPick] = useState('b')
+  return (
+    <div className="flex w-full flex-col items-start gap-4">
+      <SlotModalDemo />
+      <Tabs items={SLOT_ITEMS} value={tab} onChange={setTab} aria-label="Slot tabs" />
+      <SegmentedControl items={SLOT_ITEMS} value={seg} onChange={setSeg} aria-label="Slot pills" />
+      <SegmentedControl items={SLOT_ITEMS} value={box} onChange={setBox} variant="boxed" aria-label="Slot boxed" />
+      <div className="flex flex-wrap items-start gap-3">
+        <Popover trigger={({ toggle }) => <Button variant="secondary" size="sm" onClick={toggle}>Popover</Button>}>
+          {(close) => (
+            <>
+              <MenuLabel>Sort by</MenuLabel>
+              <MenuItem active onClick={close}>Newest</MenuItem>
+              <MenuItem onClick={close}>Oldest</MenuItem>
+              <MenuSeparator />
+              <MenuItem onClick={close}>Reset</MenuItem>
+            </>
+          )}
+        </Popover>
+        <div className="w-44">
+          <Dropdown
+            value={pick}
+            onChange={(e) => setPick(e.target.value)}
+            aria-label="Slot dropdown"
+            options={[
+              { value: 'a', label: 'Alpha' },
+              { value: 'b', label: 'Beta' },
+              { value: 'c', label: 'Gamma' },
+            ]}
+          />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function SlotDemo({ themed }: { themed: boolean }) {
+  return themed ? (
+    <AmUiProvider theme={SLOT_THEME}>
+      <SlotSpecimens />
+    </AmUiProvider>
+  ) : (
+    <SlotSpecimens />
+  )
+}
+
 export const customisingEntry: DocEntry = {
   id: 'customising',
   name: 'Customising',
   group: 'Foundations',
   origin: 'library',
-  covers: ['buttonVariants', 'iconButtonVariants', 'useComponentTheme', 'Slot', 'H', 'R', 'T', 'GEOMETRY_TOKENS'],
+  covers: ['buttonVariants', 'iconButtonVariants', 'useComponentTheme', 'useComponentSlots', 'Slot', 'H', 'R', 'T', 'GEOMETRY_TOKENS'],
   imports: "import { AmUiProvider, buttonVariants, cn } from '@am/ui'",
   summary:
     'Four layers, weakest to strongest: CSS tokens, the theme object, the call site’s className, and composing the exported variant functions. Anything those four cannot express is a gap in the library — not a reason to fork a component.',
@@ -133,6 +253,18 @@ export const customisingEntry: DocEntry = {
         { name: 'spinner', type: 'ComponentType', note: 'The app’s brand loading indicator, used by Button’s loading state.' },
       ],
     },
+    {
+      title: 'Theme slots — components.<Name>.slots (0.4.4)',
+      rows: [
+        { name: 'Modal', type: 'ModalSlot', note: 'scrim · panel · header · title · description · body · footer · close. Modal also reads defaultProps (e.g. closeIcon) and className (onto the panel).' },
+        { name: 'Drawer', type: 'DrawerSlot', note: 'scrim · panel.' },
+        { name: 'Tabs', type: 'TabsSlot', note: 'root · list · tab · tabActive · indicator.' },
+        { name: 'SegmentedControl', type: 'SegmentedControlSlot', note: 'root · option · optionActive · indicator in both modes, plus pill…/boxed… prefixed copies that apply in one mode only.' },
+        { name: 'Popover', type: 'PopoverSlot', note: 'panel · item · itemActive · label · separator (the last three are read by MenuItem/MenuLabel/MenuSeparator).' },
+        { name: 'Dropdown', type: 'DropdownSlot', note: 'trigger · panel · option · optionActive (selected) · optionHighlighted (keyboard/hover).' },
+        { name: 'useComponentSlots(name)', type: '(name) => Partial<Record<Slot, ClassValue>>', note: 'The hook the components use. Returns the theme’s slots for that component, or an empty object. For an app composing its own compound component on the same theme.' },
+      ],
+    },
   ],
   notes: [
     'Geometry tokens are CSS vars with the previous hardcoded value as the fallback — `h-[var(--am-h-control-md,34px)]`. An app that defines nothing renders exactly as before; define the var anywhere in scope and everything inside reshapes.',
@@ -140,6 +272,9 @@ export const customisingEntry: DocEntry = {
     'tailwind-merge is what makes className an override rather than a suggestion. Two utilities of the same kind have identical specificity, so without it the winner is whichever Tailwind happened to emit later — not the one you wrote last.',
     'You cannot build a class name at runtime. `` `rounded-[${r}]` `` emits no CSS, because Tailwind scans source text and never sees it (§C.3). Tokens exist precisely because they are the version of that idea which works.',
     'Order is fixed: variant classes, then theme className, then call-site className. There is no way for the theme to beat a call site, by design.',
+    'Slots follow the same order per inner element: the component’s default classes, then the theme slot, then whatever the call site passes for that element. A slot only reaches elements a className cannot — the modal header, the active tab, the dropdown panel.',
+    'An unset slot is a true no-op: the element renders the exact string it did before slots existed, not merely an equivalent one after tailwind-merge. That is what lets the CMS (no theme) take 0.4.4 without its markup moving; theme-slots.test.tsx pins the strings.',
+    'Slots are type-checked per component (ModalSlot, TabsSlot, …) when written inline in an AmUiTheme. ConfirmDialog and Menu are CMS-canonical and take no slots.',
   ],
   states: [
     {
@@ -153,6 +288,15 @@ export const customisingEntry: DocEntry = {
       note: 'Toggle the provider. Note the first button changes variant *and* picks up the extra classes, while the second keeps its explicit variant.',
       cols: 1,
       items: [{ label: 'AmUiProvider theme', wide: true, node: <ThemeDemo /> }],
+    },
+    {
+      title: 'Layer 2b — theme slots restyle the inside',
+      note: 'The same six compound components with and without one theme object. Open the modal and the popover, and open the dropdown, in each column — the right-hand column is the slotted one.',
+      cols: 2,
+      items: [
+        { label: 'no theme (what the CMS renders)', node: <SlotDemo themed={false} /> },
+        { label: 'theme with slots', node: <SlotDemo themed /> },
+      ],
     },
     {
       title: 'Layer 3 — className wins',

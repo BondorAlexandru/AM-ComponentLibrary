@@ -26,9 +26,11 @@ import { AnimatePresence, motion } from 'motion/react';
 import { cn } from '../lib/cn.js';
 import { pop } from '../motion/variants.js';
 import { useVariants } from '../motion/components.js';
+import { useComponentSlots, withSlot } from '../theme.js';
 /** Lightweight popover — click to open, click-away or Escape to close. */
 export function Popover({ trigger, children, align = 'left', width = 'w-56', className, }) {
     const [open, setOpen] = useState(false);
+    const slots = useComponentSlots('Popover');
     const panelVariants = useVariants(pop);
     const ref = useRef(null);
     useEffect(() => {
@@ -46,15 +48,18 @@ export function Popover({ trigger, children, align = 'left', width = 'w-56', cla
             document.removeEventListener('keydown', onKey);
         };
     }, [open]);
-    return (_jsxs("div", { ref: ref, className: cn('relative', className), children: [trigger({ open, toggle: () => setOpen((o) => !o) }), _jsx(AnimatePresence, { children: open && (_jsx(motion.div, { className: cn('bg-surface border-hairline absolute z-40 mt-2 overflow-hidden rounded-card border p-1.5 shadow-raised', align === 'right' ? 'right-0' : 'left-0', width), variants: panelVariants, initial: "hidden", animate: "show", exit: "exit", style: { transformOrigin: align === 'right' ? 'top right' : 'top left' }, children: children(() => setOpen(false)) }, "panel")) })] }));
+    return (_jsxs("div", { ref: ref, className: cn('relative', className), children: [trigger({ open, toggle: () => setOpen((o) => !o) }), _jsx(AnimatePresence, { children: open && (_jsx(motion.div, { className: cn('bg-surface border-hairline absolute z-40 mt-2 overflow-hidden rounded-card border p-1.5 shadow-raised', align === 'right' ? 'right-0' : 'left-0', width, slots.panel), variants: panelVariants, initial: "hidden", animate: "show", exit: "exit", style: { transformOrigin: align === 'right' ? 'top right' : 'top left' }, children: children(() => setOpen(false)) }, "panel")) })] }));
 }
 export function MenuItem({ children, onClick, icon, danger, active, }) {
-    return (_jsxs("button", { type: "button", onClick: onClick, className: cn('flex w-full items-center gap-2.5 rounded-[var(--am-radius-control,8px)] px-2.5 py-[7px] text-left text-[13px] transition-colors', danger ? 'text-accent-text hover:bg-accent-soft' : 'text-ink-2 hover:bg-input hover:text-ink', active && 'bg-input text-ink font-medium'), children: [icon && _jsx("span", { className: "shrink-0 opacity-70", children: icon }), _jsx("span", { className: "min-w-0 flex-1 truncate", children: children })] }));
+    const slots = useComponentSlots('Popover');
+    return (_jsxs("button", { type: "button", onClick: onClick, className: cn('flex w-full items-center gap-2.5 rounded-[var(--am-radius-control,8px)] px-2.5 py-[7px] text-left text-[13px] transition-colors', danger ? 'text-accent-text hover:bg-accent-soft' : 'text-ink-2 hover:bg-input hover:text-ink', active && 'bg-input text-ink font-medium', slots.item, active && slots.itemActive), children: [icon && _jsx("span", { className: "shrink-0 opacity-70", children: icon }), _jsx("span", { className: "min-w-0 flex-1 truncate", children: children })] }));
 }
 export function MenuLabel({ children }) {
-    return (_jsx("div", { className: "text-ink-3 px-2.5 pt-2 pb-1 text-[10.5px] font-semibold tracking-[0.06em] uppercase", children: children }));
+    const slots = useComponentSlots('Popover');
+    return (_jsx("div", { className: withSlot('text-ink-3 px-2.5 pt-2 pb-1 text-[10.5px] font-semibold tracking-[0.06em] uppercase', slots.label), children: children }));
 }
 export function MenuSeparator() {
-    return _jsx("div", { className: "bg-hairline my-1.5 h-px" });
+    const slots = useComponentSlots('Popover');
+    return _jsx("div", { className: withSlot('bg-hairline my-1.5 h-px', slots.separator) });
 }
 //# sourceMappingURL=Popover.js.map

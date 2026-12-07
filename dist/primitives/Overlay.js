@@ -32,6 +32,7 @@ import { fade, popCentered, slideFrom } from '../motion/variants.js';
 import { useVariants } from '../motion/components.js';
 import { IconButton } from './Button.js';
 import { X } from '../icons/index.js';
+import { useComponentSlots, useComponentTheme, withSlot } from '../theme.js';
 /** Built once at module scope — `slideFrom` allocates a fresh object per call. */
 const slideFromRight = slideFrom('right');
 /**
@@ -61,6 +62,7 @@ function useOverlayBehaviour(open, onClose, dismissible = true) {
 }
 export function Drawer({ open, onClose, children, width = 'max-w-[min(1120px,94vw)]', label, className, dismissible = true, }) {
     const ref = useOverlayBehaviour(open, onClose, dismissible);
+    const slots = useComponentSlots('Drawer');
     const scrim = useVariants(fade);
     const panel = useVariants(slideFromRight);
     // The portal used to be guarded by `if (!open) return null`, which also
@@ -68,9 +70,14 @@ export function Drawer({ open, onClose, children, width = 'max-w-[min(1120px,94v
     // the close, so the SSR guard has to be explicit now.
     if (typeof document === 'undefined')
         return null;
-    return createPortal(_jsx(AnimatePresence, { children: open && (_jsxs("div", { className: "fixed inset-0 z-50 flex justify-end", role: "dialog", "aria-modal": "true", "aria-label": label, children: [_jsx(motion.div, { className: "absolute inset-0 bg-[rgba(10,10,15,0.4)]", onClick: dismissible ? onClose : undefined, variants: scrim, initial: "hidden", animate: "show", exit: "exit" }), _jsx(motion.div, { ref: ref, tabIndex: -1, className: cn('bg-canvas text-ink relative flex h-full w-full flex-col shadow-overlay outline-none', width, className), variants: panel, initial: "hidden", animate: "show", exit: "exit", children: children })] }, "drawer")) }), document.body);
+    return createPortal(_jsx(AnimatePresence, { children: open && (_jsxs("div", { className: "fixed inset-0 z-50 flex justify-end", role: "dialog", "aria-modal": "true", "aria-label": label, children: [_jsx(motion.div, { className: withSlot('absolute inset-0 bg-[rgba(10,10,15,0.4)]', slots.scrim), onClick: dismissible ? onClose : undefined, variants: scrim, initial: "hidden", animate: "show", exit: "exit" }), _jsx(motion.div, { ref: ref, tabIndex: -1, className: cn('bg-canvas text-ink relative flex h-full w-full flex-col shadow-overlay outline-none', width, slots.panel, className), variants: panel, initial: "hidden", animate: "show", exit: "exit", children: children })] }, "drawer")) }), document.body);
 }
-export function Modal({ open, onClose, title, description, children, footer, width = 'max-w-[520px]', className, dismissible = true, }) {
+export function Modal(inProps) {
+    // Routed through the theme like Button, so an app can set `closeIcon` (or
+    // any other prop) once, and `components.Modal.className` lands on the panel.
+    const { props, className: themeClassName } = useComponentTheme('Modal', inProps);
+    const { open, onClose, title, description, children, footer, width = 'max-w-[520px]', className, dismissible = true, closeIcon, } = props;
+    const slots = useComponentSlots('Modal');
     const ref = useOverlayBehaviour(open, onClose, dismissible);
     const scrim = useVariants(fade);
     const panel = useVariants(popCentered);
@@ -79,6 +86,6 @@ export function Modal({ open, onClose, title, description, children, footer, wid
     const descriptionId = useId();
     if (typeof document === 'undefined')
         return null;
-    return createPortal(_jsx(AnimatePresence, { children: open && (_jsxs("div", { className: "fixed inset-0 z-50 flex items-center justify-center p-4", role: "dialog", "aria-modal": "true", "aria-labelledby": titleId, "aria-describedby": description ? descriptionId : undefined, children: [_jsx(motion.div, { className: "absolute inset-0 bg-[rgba(10,10,15,0.4)]", onClick: dismissible ? onClose : undefined, variants: scrim, initial: "hidden", animate: "show", exit: "exit" }), _jsxs(motion.div, { ref: ref, tabIndex: -1, className: cn('bg-surface text-ink rounded-card relative flex max-h-[88vh] w-full flex-col shadow-overlay outline-none', width, className), variants: panel, initial: "hidden", animate: "show", exit: "exit", children: [_jsxs("header", { className: "flex items-start justify-between gap-4 px-6 pt-5 pb-4", children: [_jsxs("div", { children: [_jsx("h2", { id: titleId, className: "text-[17px] font-semibold tracking-[-0.01em]", children: title }), description && _jsx("p", { id: descriptionId, className: "text-ink-2 mt-1 text-[13px] leading-relaxed", children: description })] }), _jsx(IconButton, { type: "button", variant: "ghost", size: "sm", onClick: onClose, disabled: !dismissible, "aria-label": "Close", icon: _jsx(X, { size: 16 }) })] }), children && _jsx("div", { className: "overflow-y-auto px-6 pb-2", children: children }), footer && (_jsx("footer", { className: "border-hairline flex items-center justify-end gap-2 border-t px-6 py-4", children: footer }))] })] }, "modal")) }), document.body);
+    return createPortal(_jsx(AnimatePresence, { children: open && (_jsxs("div", { className: "fixed inset-0 z-50 flex items-center justify-center p-4", role: "dialog", "aria-modal": "true", "aria-labelledby": titleId, "aria-describedby": description ? descriptionId : undefined, children: [_jsx(motion.div, { className: withSlot('absolute inset-0 bg-[rgba(10,10,15,0.4)]', slots.scrim), onClick: dismissible ? onClose : undefined, variants: scrim, initial: "hidden", animate: "show", exit: "exit" }), _jsxs(motion.div, { ref: ref, tabIndex: -1, className: cn('bg-surface text-ink rounded-card relative flex max-h-[88vh] w-full flex-col shadow-overlay outline-none', width, themeClassName, slots.panel, className), variants: panel, initial: "hidden", animate: "show", exit: "exit", children: [_jsxs("header", { className: withSlot('flex items-start justify-between gap-4 px-6 pt-5 pb-4', slots.header), children: [_jsxs("div", { children: [_jsx("h2", { id: titleId, className: withSlot('text-[17px] font-semibold tracking-[-0.01em]', slots.title), children: title }), description && _jsx("p", { id: descriptionId, className: withSlot('text-ink-2 mt-1 text-[13px] leading-relaxed', slots.description), children: description })] }), _jsx(IconButton, { type: "button", variant: "ghost", size: "sm", onClick: onClose, disabled: !dismissible, "aria-label": "Close", icon: closeIcon ?? _jsx(X, { size: 16 }), className: slots.close ? cn(slots.close) : undefined })] }), children && _jsx("div", { className: withSlot('overflow-y-auto px-6 pb-2', slots.body), children: children }), footer && (_jsx("footer", { className: withSlot('border-hairline flex items-center justify-end gap-2 border-t px-6 py-4', slots.footer), children: footer }))] })] }, "modal")) }), document.body);
 }
 //# sourceMappingURL=Overlay.js.map

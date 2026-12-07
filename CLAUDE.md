@@ -273,7 +273,7 @@ _Backed by: all three._
 
 Both are required. Neither fails loudly.
 
-1. **Install** — `"@am/ui": "github:BondorAlexandru/AM-ComponentLibrary#v0.4.3"`.
+1. **Install** — `"@am/ui": "github:BondorAlexandru/AM-ComponentLibrary#v0.4.4"`.
 2. **Point Tailwind at the package**, or every class string is purged and the
    components render unstyled:
    ```css
@@ -310,9 +310,14 @@ What it is for, beyond a component list:
 
 ## Known gaps (review-time awareness, not yet rules)
 
-- **Only Button and IconButton read `useComponentTheme` so far.** The other
-  primitives honour tokens and `className` but ignore `theme.components`. Wiring
-  the rest is mechanical; until then the theme layer is partial.
+- **Only Button, IconButton and Modal read `useComponentTheme` so far.** The other
+  primitives honour tokens and `className` but ignore `theme.components`'
+  `defaultProps`/`className`. Wiring the rest is mechanical; until then the theme
+  layer is partial. Since v0.4.4 the compound components (Modal, Drawer, Tabs,
+  SegmentedControl, Popover + its menu parts, Dropdown) read **theme slots**
+  through `useComponentSlots` — default classes → slot → call site, and an unset
+  slot returns the original string untouched (`withSlot`), so the CMS's markup
+  does not move. Menu and ConfirmDialog take no slots.
 - **Not every literal is a token.** One-off type sizes (a chip label, the KPI
   figure, the gauge number) and the shadow/scrim colours are still hardcoded.
   The theme `className` covers them; tokens would be cleaner.

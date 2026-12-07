@@ -366,11 +366,22 @@ export const dropdownEntry: DocEntry = {
         { name: 'name / required / form', type: 'string / boolean / string', note: 'Either of name or required adds a visually hidden native <select> carrying the value: the form submits it and required gets native validation. Nothing is rendered otherwise.' },
       ],
     },
+    {
+      title: 'Theme slots — theme.components.Dropdown.slots',
+      rows: [
+        { name: 'trigger', type: 'ClassValue', note: 'Merged after the default field look. A call-site className still replaces that look outright, as it always has, and then sits after the slot.' },
+        { name: 'panel', type: 'ClassValue', note: 'The portalled listbox.' },
+        { name: 'option', type: 'ClassValue', note: 'Every option row.' },
+        { name: 'optionActive', type: 'ClassValue', note: 'The selected option (aria-selected), on top of option.' },
+        { name: 'optionHighlighted', type: 'ClassValue', note: 'The keyboard/hover-highlighted option when it is not the selected one.' },
+      ],
+    },
   ],
   notes: [
     'The listbox opens and closes on the pop variant — the same gesture as Menu and Popover, at a different size. transformOrigin sits at the top-left, so it grows out of the field rather than out of nothing.',
     'The listbox is portalled to document.body with position: fixed, so it is never clipped by a scrollable ancestor, and it flips above the trigger when there is not room below. Scroll the page with one open to see it track.',
     'Keyboard: ArrowDown/ArrowUp/Enter/Space open and move; Escape closes and returns focus to the trigger. The selected option carries aria-selected.',
+    'Frozen, and the theme slots (0.4.4) keep it that way: with no slot set, every element renders the exact 0.4.3 string, pinned by theme-slots.test.tsx. The CMS sets no theme.',
     'With name or required set, the hidden native select sits at its static position right after the trigger (absolute, no offsets), so the browser’s validation bubble appears beside the control the user can see. When validation focuses the hidden select, the trigger takes the focus instead.',
   ],
   states: [

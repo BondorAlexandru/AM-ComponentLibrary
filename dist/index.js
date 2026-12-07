@@ -12,7 +12,7 @@ export { cn } from './lib/cn.js';
 export { formatNumber, formatBytes } from './lib/format.js';
 // Focus trap + Escape + focus restore for any custom dialog an app still owns.
 export { useDialogA11y } from './lib/useDialogA11y.js';
-export { AmUiProvider, DefaultSpinner, Spinner, useAmUi, useComponentTheme, } from './theme.js';
+export { AmUiProvider, DefaultSpinner, Spinner, useAmUi, useComponentTheme, useComponentSlots, } from './theme.js';
 // The `asChild` implementation, exported so an app can build its own polymorphic
 // component on the same merge rules.
 export { Slot } from './lib/Slot.js';

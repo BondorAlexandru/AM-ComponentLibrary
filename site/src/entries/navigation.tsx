@@ -74,6 +74,24 @@ export const tabsEntry: DocEntry = {
         { name: 'variant', type: "'pill' | 'boxed'", default: "'pill'", note: 'pill is the AM Campaigns treatment: an ink pill travelling along an open row. boxed is the CMS one: a bordered bg-input tray with an accent-soft tile for the active segment, as in the insights range picker, the heat-map filters and the theme toggle.' },
       ],
     },
+    {
+      title: 'Theme slots — theme.components.Tabs.slots',
+      rows: [
+        { name: 'root', type: 'ClassValue', note: 'The outer hairline row. Before the call-site className.' },
+        { name: 'list', type: 'ClassValue', note: 'The scrolling tablist inside it — gaps and alignment live here.' },
+        { name: 'tab', type: 'ClassValue', note: 'Every tab button.' },
+        { name: 'tabActive', type: 'ClassValue', note: 'Added on top of tab for the selected one.' },
+        { name: 'indicator', type: 'ClassValue', note: 'The sliding underline. Only rendered while motion is on; with motion off the active tab’s own border is the underline, so style tabActive too.' },
+      ],
+    },
+    {
+      title: 'Theme slots — theme.components.SegmentedControl.slots',
+      rows: [
+        { name: 'root / option / optionActive / indicator', type: 'ClassValue', note: 'The tray, every segment, the selected segment (on top of option), and the moving active tile. Apply in both modes.' },
+        { name: 'pillRoot / pillOption / pillOptionActive / pillIndicator', type: 'ClassValue', note: 'The same four, only when variant="pill", merged after the unprefixed one. For an app that styles its two modes differently.' },
+        { name: 'boxedRoot / boxedOption / boxedOptionActive / boxedIndicator', type: 'ClassValue', note: 'The same four, only when variant="boxed".' },
+      ],
+    },
   ],
   notes: [
     'Both indicators slide. The underline and the pill are single motion.span elements carrying a layoutId, so switching tabs animates the marker from the old tab to the new one on the snappy spring instead of repainting it. Nothing else moves — the labels only change colour.',
@@ -85,6 +103,7 @@ export const tabsEntry: DocEntry = {
     'variant="boxed" needs no --radius-pill: its radii are literal (8px tray, 6px tile), so the CMS adopts it without a new token. The sliding tile is the same layoutId span, recoloured accent-soft.',
     'For icon-only segments such as the theme toggle, pass the glyph as icon and an sr-only label so each tab keeps a name.',
     'SegmentedControl’s active pill is `bg-ink text-canvas` — ink-on-canvas inverts with the theme, so it is near-black on light and near-white on dark. Check it in both.',
+    'Theme slots (0.4.4) restyle the tray, the segments and the moving tile without forking. Unset, nothing changes. The indicator only exists while motion is on — with theme.motion.enabled: false the active background comes from the segment’s own class, so style optionActive as well. A live specimen is under Foundations → Customising.',
   ],
   states: [
     {

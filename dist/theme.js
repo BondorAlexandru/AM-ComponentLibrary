@@ -1,6 +1,7 @@
 'use client';
 import { jsx as _jsx } from "react/jsx-runtime";
 import * as React from 'react';
+import { cn } from './lib/cn.js';
 /**
  * Token-driven fallback ring. Uses `currentColor` so it inherits whatever
  * `text-*` context it sits in, matching the contract an app spinner should honour.
@@ -48,5 +49,28 @@ export function useComponentTheme(name, props) {
             className: config.className,
         };
     }, [config, props]);
+}
+/** Shared so a component with no themed slots gets a stable reference. */
+const EMPTY_SLOTS = Object.freeze({});
+/**
+ * The theme's slot classes for a compound component — an empty object when the
+ * theme names none. Merge each one after the element's default classes and
+ * before the call site's, through `withSlot` so an absent slot is a no-op.
+ */
+export function useComponentSlots(name) {
+    const { theme } = useAmUi();
+    const slots = theme.components?.[name]?.slots;
+    return (slots ?? EMPTY_SLOTS);
+}
+/**
+ * `base` untouched when every extra is empty, `cn(base, ...extras)` otherwise.
+ *
+ * The untouched path is the point: a component with no theme must render the
+ * exact string it rendered before slots existed — byte for byte, not merely
+ * "equivalent after tailwind-merge" — because the CMS sets no theme and its
+ * markup must not move. Internal; not part of the public surface.
+ */
+export function withSlot(base, ...extras) {
+    return extras.some(Boolean) ? cn(base, ...extras) : base;
 }
 //# sourceMappingURL=theme.js.map

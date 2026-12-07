@@ -19,6 +19,7 @@ import { motion } from 'motion/react'
 import { cn } from '../lib/cn.js'
 import { SPRING } from '../motion/tokens.js'
 import { useMotionEnabled } from '../motion/components.js'
+import { useComponentSlots, withSlot } from '../theme.js'
 
 export interface TabItem<T extends string = string> {
   id: T
@@ -48,12 +49,16 @@ export function Tabs<T extends string>({
   // slides the other's underline across the screen to meet it.
   const layoutId = `am-tabs-${useId()}`
   const animate = useMotionEnabled()
+  const slots = useComponentSlots('Tabs')
   return (
-    <div className={cn('border-hairline border-b', className)}>
+    <div className={cn('border-hairline border-b', slots.root, className)}>
       <div
         role="tablist"
         aria-label={ariaLabel}
-        className="-mb-px flex min-w-0 items-center gap-4 overflow-x-auto [scrollbar-width:none] sm:gap-6 [&::-webkit-scrollbar]:hidden"
+        className={withSlot(
+          '-mb-px flex min-w-0 items-center gap-4 overflow-x-auto [scrollbar-width:none] sm:gap-6 [&::-webkit-scrollbar]:hidden',
+          slots.list,
+        )}
       >
         {items.map((t) => (
           <button
@@ -74,6 +79,8 @@ export function Tabs<T extends string>({
               value === t.id
                 ? cn('text-accent-text', animate ? 'border-transparent' : 'border-accent')
                 : 'text-ink-3 hover:text-ink border-transparent',
+              slots.tab,
+              value === t.id && slots.tabActive,
             )}
           >
             {t.icon}
@@ -85,7 +92,7 @@ export function Tabs<T extends string>({
                 layoutId={layoutId}
                 // -bottom-0.5 because an absolute child is positioned against
                 // the padding box; 0 would float two pixels above the border.
-                className="bg-accent absolute inset-x-0 -bottom-0.5 h-0.5"
+                className={withSlot('bg-accent absolute inset-x-0 -bottom-0.5 h-0.5', slots.indicator)}
                 transition={SPRING.snappy}
               />
             )}
@@ -121,6 +128,11 @@ export function SegmentedControl<T extends string>({
   const layoutId = `am-segmented-${useId()}`
   const animate = useMotionEnabled()
   const boxed = variant === 'boxed'
+  const slots = useComponentSlots('SegmentedControl')
+  // The unprefixed slot applies in both modes, then the mode's own on top.
+  const s = boxed
+    ? { root: slots.boxedRoot, option: slots.boxedOption, optionActive: slots.boxedOptionActive, indicator: slots.boxedIndicator }
+    : { root: slots.pillRoot, option: slots.pillOption, optionActive: slots.pillOptionActive, indicator: slots.pillIndicator }
   return (
     <nav
       role="tablist"
@@ -132,6 +144,8 @@ export function SegmentedControl<T extends string>({
               size === 'sm' ? 'h-8 gap-0.5 px-0.5' : 'gap-[2px] p-[4px]',
             )
           : 'flex min-w-0 flex-wrap items-center gap-1',
+        slots.root,
+        s.root,
         className,
       )}
     >
@@ -159,6 +173,10 @@ export function SegmentedControl<T extends string>({
                     ? cn('text-canvas', !animate && 'bg-ink')
                     : 'text-ink-2 hover:bg-input hover:text-ink',
                 ),
+            slots.option,
+            s.option,
+            value === t.id && slots.optionActive,
+            value === t.id && s.optionActive,
           )}
         >
           {t.icon}
@@ -175,6 +193,8 @@ export function SegmentedControl<T extends string>({
               className={cn(
                 'absolute inset-0 -z-10',
                 boxed ? cn('bg-accent-soft', size === 'sm' ? 'rounded-md' : 'rounded-[6px]') : 'bg-ink rounded-pill',
+                slots.indicator,
+                s.indicator,
               )}
               transition={SPRING.snappy}
             />

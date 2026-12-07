@@ -158,6 +158,25 @@ export const modalEntry: DocEntry = {
         { name: 'width', type: 'string', default: "'max-w-[520px]'", note: 'A utility class, so you can pass any max-width.' },
         { name: 'className', type: 'string', note: 'Appended to the panel, last. For surface and layout tweaks; the header and footer are not reachable from here.' },
         { name: 'dismissible', type: 'boolean', default: 'true', note: 'false: Escape and the scrim do nothing and the header × is disabled, so the dialog closes only through your own buttons. Set it while saving or uploading so a stray Escape cannot abandon the work.' },
+        { name: 'closeIcon', type: 'ReactNode', default: '<X size={16} />', note: 'The glyph inside the header close button. Set it once for the whole app with theme.components.Modal.defaultProps.closeIcon — Modal reads its props through the theme like Button does — and a call site can still pass its own.' },
+      ],
+    },
+    {
+      title: 'Theme slots — theme.components.Modal.slots',
+      rows: [
+        { name: 'scrim', type: 'ClassValue', note: 'The dimmed backdrop. Default bg-[rgba(10,10,15,0.4)] — the slot is how an app swaps it for a blur or its own tint.' },
+        { name: 'panel', type: 'ClassValue', note: 'The dialog surface. Merged after width and theme className, before the call-site className.' },
+        { name: 'header / title / description', type: 'ClassValue', note: 'The header row, the h2 and the line under it. The only way to reach them — className lands on the panel.' },
+        { name: 'body', type: 'ClassValue', note: 'The scrolling children wrapper (px-6 pb-2).' },
+        { name: 'footer', type: 'ClassValue', note: 'The action row and its hairline rule.' },
+        { name: 'close', type: 'ClassValue', note: 'className for the header × IconButton. The IconButton theme still applies under it.' },
+      ],
+    },
+    {
+      title: 'Theme slots — theme.components.Drawer.slots',
+      rows: [
+        { name: 'scrim', type: 'ClassValue', note: 'The backdrop, as Modal.' },
+        { name: 'panel', type: 'ClassValue', note: 'The sliding panel. Merged after width, before the call-site className.' },
       ],
     },
     {
@@ -188,7 +207,8 @@ export const modalEntry: DocEntry = {
     'The exit keeps the panel mounted for a couple of hundred milliseconds after open goes false, so the scroll lock and focus restore fire on the state change rather than on unmount. Cleaning them up on unmount instead would freeze the page for the length of the animation, which reads as the app hanging.',
     'Open dialogs form a stack and only the topmost one answers Escape and traps Tab, so a Modal opened from inside a Drawer (or a picker opened from inside a settings modal) closes on its own and keeps focus to itself. Open the nested example and press Escape twice. Before 0.4.1 both document listeners fired, so one Escape closed everything.',
     'Body scroll lock captures and restores the previous overflow value rather than clearing it, so two overlays closing out of order do not leave the page unscrollable.',
-    'The backdrop is a hardcoded rgba(10,10,15,0.4) rather than a token — inherited from AM Campaigns, and the one literal colour left in the library.',
+    'The backdrop is a hardcoded rgba(10,10,15,0.4) rather than a token — inherited from AM Campaigns, and the one literal colour left in the library. The scrim slot (0.4.4) is the way to change it per app.',
+    'Slots (0.4.4) are a no-op when the theme names none: every element renders the exact class string it did in 0.4.3. ConfirmDialog is not built on Modal, so a Modal theme does not reach it. A live slot specimen is under Foundations → Customising.',
   ],
   states: [
     {
@@ -466,12 +486,23 @@ export const popoverEntry: DocEntry = {
         { name: 'active', type: 'boolean', default: 'false', note: 'The currently-selected row: filled and medium weight.' },
       ],
     },
+    {
+      title: 'Theme slots — theme.components.Popover.slots',
+      rows: [
+        { name: 'panel', type: 'ClassValue', note: 'The floating panel (surface, hairline border, raised shadow). Merged after width.' },
+        { name: 'item', type: 'ClassValue', note: 'Every MenuItem — read by MenuItem itself, so it applies wherever one is rendered.' },
+        { name: 'itemActive', type: 'ClassValue', note: 'Added on top of item for a MenuItem with active.' },
+        { name: 'label', type: 'ClassValue', note: 'MenuLabel, the small uppercase heading.' },
+        { name: 'separator', type: 'ClassValue', note: 'MenuSeparator, the hairline rule.' },
+      ],
+    },
   ],
   notes: [
     'It is not portalled. Inside an overflow-hidden ancestor it will be clipped — that is what Menu is for.',
     'Same pop variant as Menu and Dropdown, in and out — a menu, a dropdown and a popover are the same gesture at three sizes, and they should not each invent their own numbers. transformOrigin follows align, so the panel grows from the corner nearest its trigger.',
     'It used to carry animate-pop-in. That class is gone: AM Campaigns declares it with animation-fill-mode: both, and a finished CSS animation outranks inline style — which pinned opacity at 1 and made every exit invisible. The two could not coexist.',
     'MenuItem’s danger styling uses accent-soft / accent-text rather than the danger role. It came from AM Campaigns, where the accent magenta is the destructive colour.',
+    'Popover slots do not reach Menu. Menu is CMS-canonical and takes no theme; the two are separate primitives (see the Menu page).',
   ],
   states: [
     {

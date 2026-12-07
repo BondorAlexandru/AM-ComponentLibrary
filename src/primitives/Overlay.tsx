@@ -33,6 +33,7 @@ import { fade, popCentered, slideFrom } from '../motion/variants.js'
 import { useVariants } from '../motion/components.js'
 import { IconButton } from './Button.js'
 import { X } from '../icons/index.js'
+import { useComponentSlots, useComponentTheme, withSlot } from '../theme.js'
 
 /** Built once at module scope — `slideFrom` allocates a fresh object per call. */
 const slideFromRight = slideFrom('right')
@@ -87,6 +88,7 @@ export function Drawer({
   dismissible?: boolean
 }) {
   const ref = useOverlayBehaviour(open, onClose, dismissible)
+  const slots = useComponentSlots('Drawer')
   const scrim = useVariants(fade)
   const panel = useVariants(slideFromRight)
   // The portal used to be guarded by `if (!open) return null`, which also
@@ -105,7 +107,7 @@ export function Drawer({
           aria-label={label}
         >
           <motion.div
-            className="absolute inset-0 bg-[rgba(10,10,15,0.4)]"
+            className={withSlot('absolute inset-0 bg-[rgba(10,10,15,0.4)]', slots.scrim)}
             onClick={dismissible ? onClose : undefined}
             variants={scrim}
             initial="hidden"
@@ -118,6 +120,7 @@ export function Drawer({
             className={cn(
               'bg-canvas text-ink relative flex h-full w-full flex-col shadow-overlay outline-none',
               width,
+              slots.panel,
               className,
             )}
             variants={panel}
@@ -134,17 +137,7 @@ export function Drawer({
   )
 }
 
-export function Modal({
-  open,
-  onClose,
-  title,
-  description,
-  children,
-  footer,
-  width = 'max-w-[520px]',
-  className,
-  dismissible = true,
-}: {
+export interface ModalProps {
   open: boolean
   onClose: () => void
   title: string
@@ -160,7 +153,31 @@ export function Modal({
    * Use it while something is saving or uploading.
    */
   dismissible?: boolean
-}) {
+  /**
+   * The glyph inside the header close button. Defaults to the library's `X`
+   * at 16px. Settable app-wide through the theme:
+   * `components.Modal.defaultProps.closeIcon`.
+   */
+  closeIcon?: ReactNode
+}
+
+export function Modal(inProps: ModalProps) {
+  // Routed through the theme like Button, so an app can set `closeIcon` (or
+  // any other prop) once, and `components.Modal.className` lands on the panel.
+  const { props, className: themeClassName } = useComponentTheme('Modal', inProps)
+  const {
+    open,
+    onClose,
+    title,
+    description,
+    children,
+    footer,
+    width = 'max-w-[520px]',
+    className,
+    dismissible = true,
+    closeIcon,
+  } = props
+  const slots = useComponentSlots('Modal')
   const ref = useOverlayBehaviour(open, onClose, dismissible)
   const scrim = useVariants(fade)
   const panel = useVariants(popCentered)
@@ -181,7 +198,7 @@ export function Modal({
           aria-describedby={description ? descriptionId : undefined}
         >
           <motion.div
-            className="absolute inset-0 bg-[rgba(10,10,15,0.4)]"
+            className={withSlot('absolute inset-0 bg-[rgba(10,10,15,0.4)]', slots.scrim)}
             onClick={dismissible ? onClose : undefined}
             variants={scrim}
             initial="hidden"
@@ -194,6 +211,8 @@ export function Modal({
             className={cn(
               'bg-surface text-ink rounded-card relative flex max-h-[88vh] w-full flex-col shadow-overlay outline-none',
               width,
+              themeClassName,
+              slots.panel,
               className,
             )}
             variants={panel}
@@ -201,16 +220,16 @@ export function Modal({
             animate="show"
             exit="exit"
           >
-            <header className="flex items-start justify-between gap-4 px-6 pt-5 pb-4">
+            <header className={withSlot('flex items-start justify-between gap-4 px-6 pt-5 pb-4', slots.header)}>
               <div>
-                <h2 id={titleId} className="text-[17px] font-semibold tracking-[-0.01em]">{title}</h2>
-                {description && <p id={descriptionId} className="text-ink-2 mt-1 text-[13px] leading-relaxed">{description}</p>}
+                <h2 id={titleId} className={withSlot('text-[17px] font-semibold tracking-[-0.01em]', slots.title)}>{title}</h2>
+                {description && <p id={descriptionId} className={withSlot('text-ink-2 mt-1 text-[13px] leading-relaxed', slots.description)}>{description}</p>}
               </div>
-              <IconButton type="button" variant="ghost" size="sm" onClick={onClose} disabled={!dismissible} aria-label="Close" icon={<X size={16} />} />
+              <IconButton type="button" variant="ghost" size="sm" onClick={onClose} disabled={!dismissible} aria-label="Close" icon={closeIcon ?? <X size={16} />} className={slots.close ? cn(slots.close) : undefined} />
             </header>
-            {children && <div className="overflow-y-auto px-6 pb-2">{children}</div>}
+            {children && <div className={withSlot('overflow-y-auto px-6 pb-2', slots.body)}>{children}</div>}
             {footer && (
-              <footer className="border-hairline flex items-center justify-end gap-2 border-t px-6 py-4">
+              <footer className={withSlot('border-hairline flex items-center justify-end gap-2 border-t px-6 py-4', slots.footer)}>
                 {footer}
               </footer>
             )}

@@ -22,6 +22,8 @@ import { AnimatePresence, motion } from 'motion/react'
 import { pop } from '../motion/variants.js'
 import { useVariants } from '../motion/components.js'
 import { ChevronDown, Check } from '../icons/index.js'
+import { cn } from '../lib/cn.js'
+import { useComponentSlots, withSlot } from '../theme.js'
 
 export interface DropdownOption {
   value: string
@@ -103,6 +105,10 @@ export function Dropdown({
   const selected = opts.find((o) => o.value === value)
 
   const [open, setOpen] = useState(false)
+  // Theme slots. Every one is a no-op when absent (`withSlot` returns the
+  // original string untouched), which is what keeps this frozen primitive's
+  // output byte-identical for an app with no theme — the CMS.
+  const slots = useComponentSlots('Dropdown')
   const panelVariants = useVariants(pop)
   const [activeIdx, setActiveIdx] = useState(-1)
   const [coords, setCoords] = useState<{ top: number; left: number; width: number } | null>(null)
@@ -204,7 +210,10 @@ export function Dropdown({
                 initial="hidden"
                 animate={coords ? 'show' : 'hidden'}
                 exit="exit"
-                className="z-[110] max-h-[280px] overflow-y-auto rounded-[var(--am-radius-panel,10px)] border border-hairline bg-surface p-[6px] shadow-[0_8px_12px_rgba(0,0,0,0.25)] flex flex-col gap-[2px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className={withSlot(
+                  'z-[110] max-h-[280px] overflow-y-auto rounded-[var(--am-radius-panel,10px)] border border-hairline bg-surface p-[6px] shadow-[0_8px_12px_rgba(0,0,0,0.25)] flex flex-col gap-[2px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+                  slots.panel,
+                )}
               >
                 {opts.map((o, i) => {
                   const isSelected = o.value === value
@@ -217,13 +226,18 @@ export function Dropdown({
                       disabled={o.disabled}
                       onClick={() => commit(o.value)}
                       onMouseEnter={() => setActiveIdx(i)}
-                      className={`flex w-full items-center gap-2 rounded-[var(--am-radius-control,8px)] px-[10px] py-[7px] text-left text-[13px] transition-colors disabled:opacity-40 ${
-                        isSelected
-                          ? 'bg-accent-soft text-accent-text font-medium'
-                          : i === activeIdx
-                            ? 'bg-input text-ink'
-                            : 'text-ink-2 hover:bg-input hover:text-ink'
-                      }`}
+                      className={withSlot(
+                        `flex w-full items-center gap-2 rounded-[var(--am-radius-control,8px)] px-[10px] py-[7px] text-left text-[13px] transition-colors disabled:opacity-40 ${
+                          isSelected
+                            ? 'bg-accent-soft text-accent-text font-medium'
+                            : i === activeIdx
+                              ? 'bg-input text-ink'
+                              : 'text-ink-2 hover:bg-input hover:text-ink'
+                        }`,
+                        slots.option,
+                        isSelected && slots.optionActive,
+                        !isSelected && i === activeIdx && slots.optionHighlighted,
+                      )}
                     >
                       <span className="min-w-0 flex-1 truncate">{o.label}</span>
                       {isSelected && <Check className="h-3.5 w-3.5 shrink-0" />}
@@ -258,7 +272,16 @@ export function Dropdown({
           })
         }}
         onKeyDown={onTriggerKeyDown}
-        className={`inline-flex items-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed ${className || DEFAULT_TRIGGER}`}
+        className={
+          slots.trigger
+            ? // Default look → theme slot → call site. A call-site className
+              // still replaces the default field look outright, as it always
+              // has; the slot then sits under it.
+              className
+              ? cn('inline-flex items-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed', slots.trigger, className)
+              : cn('inline-flex items-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed', DEFAULT_TRIGGER, slots.trigger)
+            : `inline-flex items-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed ${className || DEFAULT_TRIGGER}`
+        }
       >
         <span className={`min-w-0 flex-1 truncate text-left ${selected ? '' : 'text-ink-3'}`}>
           {selected ? selected.label : placeholder}

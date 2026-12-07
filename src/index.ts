@@ -20,12 +20,19 @@ export {
   Spinner,
   useAmUi,
   useComponentTheme,
+  useComponentSlots,
   type AmUiContextValue,
   type AmUiTheme,
   type ComponentConfig,
   type ComponentName,
   type MotionPreferences,
   type SpinnerProps,
+  type ModalSlot,
+  type DrawerSlot,
+  type TabsSlot,
+  type SegmentedControlSlot,
+  type PopoverSlot,
+  type DropdownSlot,
 } from './theme.js'
 
 // The `asChild` implementation, exported so an app can build its own polymorphic
@@ -105,7 +112,7 @@ export {
 
 // Primitives contributed from AM Campaigns — new to the CMS, which is unaffected.
 export { Pill } from './primitives/Pill.js'
-export { Modal, Drawer } from './primitives/Overlay.js'
+export { Modal, Drawer, type ModalProps } from './primitives/Overlay.js'
 export { Popover, MenuItem, MenuLabel, MenuSeparator } from './primitives/Popover.js'
 export { Stat, ProgressBar, SegmentedBar, type BarSegment } from './primitives/Metrics.js'
 export { Tabs, SegmentedControl, type TabItem } from './primitives/Tabs.js'

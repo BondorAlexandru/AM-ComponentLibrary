@@ -19,7 +19,8 @@ import { motion } from 'motion/react'
 import { cn } from '../lib/cn.js'
 import { SPRING } from '../motion/tokens.js'
 import { useMotionEnabled } from '../motion/components.js'
-import { useComponentSlots, withSlot, type SegmentedControlSlot, type SlotClassNames, type TabsSlot } from '../theme.js'
+import { useRovingSelection } from '../lib/useRovingSelection.js'
+import { useComponentSlots, useComponentTheme, withSlot, type SegmentedControlSlot, type SlotClassNames, type TabsSlot } from '../theme.js'
 
 export interface TabItem<T extends string = string> {
   id: T
@@ -38,6 +39,7 @@ export function Tabs<T extends string>({
   className,
   size = 'md',
   classNames,
+  roving: rovingProp,
 }: {
   items: TabItem<T>[]
   value: T
@@ -47,12 +49,22 @@ export function Tabs<T extends string>({
   size?: 'sm' | 'md'
   /** Per-instance slot classes, after the theme's slots and before `className`. */
   classNames?: SlotClassNames<TabsSlot>
+  /**
+   * Keyboard model (0.4.7). true: one tab stop (the selected item); Left/Right,
+   * Up/Down, Home/End move between items, wrap at the ends, skip disabled ones,
+   * and select as they move. false (the default, and the CMS's behaviour): every
+   * item is its own tab stop and the arrow keys do nothing. Settable app-wide
+   * with `theme.components.Tabs.defaultProps.roving`.
+   */
+  roving?: boolean
 }) {
   // Two tab bars on one page must not share an indicator, or clicking in one
   // slides the other's underline across the screen to meet it.
   const layoutId = `am-tabs-${useId()}`
   const animate = useMotionEnabled()
   const slots = useComponentSlots('Tabs', classNames)
+  const { props: rov } = useComponentTheme('Tabs', { roving: rovingProp })
+  const keys = useRovingSelection(items, value, onChange, rov.roving ?? false)
   return (
     <div className={cn('border-hairline border-b', slots.root, className)}>
       <div
@@ -63,12 +75,15 @@ export function Tabs<T extends string>({
           slots.list,
         )}
       >
-        {items.map((t) => (
+        {items.map((t, i) => (
           <button
             key={t.id}
+            ref={keys.ref(i)}
             role="tab"
             type="button"
             aria-selected={value === t.id}
+            tabIndex={keys.tabIndex(i)}
+            onKeyDown={(e) => keys.onKeyDown(e, i)}
             disabled={t.disabled}
             onClick={() => onChange(t.id)}
             className={cn(
@@ -115,6 +130,7 @@ export function SegmentedControl<T extends string>({
   size = 'md',
   variant = 'pill',
   classNames,
+  roving: rovingProp,
 }: {
   items: TabItem<T>[]
   value: T
@@ -130,11 +146,21 @@ export function SegmentedControl<T extends string>({
   variant?: 'pill' | 'boxed'
   /** Per-instance slot classes, after the theme's slots and before `className`. */
   classNames?: SlotClassNames<SegmentedControlSlot>
+  /**
+   * Keyboard model (0.4.7). true: one tab stop (the selected item); Left/Right,
+   * Up/Down, Home/End move between items, wrap at the ends, skip disabled ones,
+   * and select as they move. false (the default, and the CMS's behaviour): every
+   * item is its own tab stop and the arrow keys do nothing. Settable app-wide
+   * with `theme.components.SegmentedControl.defaultProps.roving`.
+   */
+  roving?: boolean
 }) {
   const layoutId = `am-segmented-${useId()}`
   const animate = useMotionEnabled()
   const boxed = variant === 'boxed'
   const slots = useComponentSlots('SegmentedControl', classNames)
+  const { props: rov } = useComponentTheme('SegmentedControl', { roving: rovingProp })
+  const keys = useRovingSelection(items, value, onChange, rov.roving ?? false)
   // The unprefixed slot applies in both modes, then the mode's own on top.
   const s = boxed
     ? { root: slots.boxedRoot, option: slots.boxedOption, optionActive: slots.boxedOptionActive, indicator: slots.boxedIndicator }
@@ -155,12 +181,15 @@ export function SegmentedControl<T extends string>({
         className,
       )}
     >
-      {items.map((t) => (
+      {items.map((t, i) => (
         <button
           key={t.id}
+          ref={keys.ref(i)}
           role="tab"
           type="button"
           aria-selected={value === t.id}
+          tabIndex={keys.tabIndex(i)}
+          onKeyDown={(e) => keys.onKeyDown(e, i)}
           disabled={t.disabled}
           onClick={() => onChange(t.id)}
           className={cn(

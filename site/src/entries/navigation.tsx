@@ -66,6 +66,8 @@ export const tabsEntry: DocEntry = {
         { name: 'onChange', type: '(id) => void', required: true, note: 'Receives the item’s id. Typed to the union of your ids, so a typo is a compile error.' },
         { name: 'aria-label', type: 'string', note: 'Names the tablist. Set it when a page has more than one.' },
         { name: 'size', type: "'sm' | 'md'", default: "'md'", note: 'Tabs: 13px/14px with tighter padding. SegmentedControl: 12px/12.5px (pill), or 12px/13px in a 32px tray (boxed).' },
+        { name: 'roving', type: 'boolean', default: 'false', note: '0.4.7. The WAI-ARIA keyboard model: one tab stop (the selected item); Left/Right (and Up/Down), Home/End move, wrap at the ends, skip disabled items, and select as they move. Off by default so the CMS keeps today’s behaviour; turn it on app-wide with theme.components.Tabs / SegmentedControl .defaultProps.roving.' },
+        { name: 'classNames', type: 'SlotClassNames<…Slot>', note: '0.4.6. Per-instance slot classes, after the theme’s.' },
       ],
     },
     {
@@ -99,13 +101,24 @@ export const tabsEntry: DocEntry = {
     'With motion on, the active tab’s border-b is transparent and the sliding span *is* the underline; the active pill likewise comes from the span rather than a bg-ink class. With theme.motion.enabled: false the classes take over instead, so the marker is in the right place on frame one either way.',
     'The CMS had this underline row written out by hand in four places — app/page.tsx, ProjectDashboardClient, ChatbotAdminClient and ComponentWorkbench — with small drifts. The version with role="tablist"/aria-selected and a focus ring won.',
     'Tabs widens its hit area with a ::before pseudo-element rather than padding, because padding would push the text away from the underline it is supposed to sit on.',
-    'Neither implements arrow-key roving focus. They are tablists by role but tab-stops by behaviour, matching what both apps already ship. Worth revisiting before either grows past about six tabs.',
+    'Arrow-key roving focus is opt-in (roving, 0.4.7). Without it every item is its own tab stop and arrows do nothing — what the CMS ships, kept so its behaviour does not move. With it, focus and selection move together (automatic activation). The roles are unchanged: both stay role="tablist"/"tab" with aria-selected, which is right for Tabs and acceptable for SegmentedControl as a view switcher; nothing renders a tabpanel, so there is no aria-controls.',
     'variant="boxed" needs no --radius-pill: its radii are literal (8px tray, 6px tile), so the CMS adopts it without a new token. The sliding tile is the same layoutId span, recoloured accent-soft.',
     'For icon-only segments such as the theme toggle, pass the glyph as icon and an sr-only label so each tab keeps a name.',
     'SegmentedControl’s active pill is `bg-ink text-canvas` — ink-on-canvas inverts with the theme, so it is near-black on light and near-white on dark. Check it in both.',
     'Theme slots (0.4.4) restyle the tray, the segments and the moving tile without forking. Unset, nothing changes. The indicator only exists while motion is on — with theme.motion.enabled: false the active background comes from the segment’s own class, so style optionActive as well. A live specimen is under Foundations → Customising.',
   ],
   states: [
+    {
+      title: 'Keyboard — roving',
+      note: 'Tab into a row, then use the arrow keys, Home and End. “Locked” is disabled and is skipped. The off specimen is the default: Tab walks through every item instead.',
+      cols: 1,
+      items: [
+        { label: 'Tabs roving', wide: true, node: <div className="w-full"><LiveTabs roving aria-label="Roving tabs" /></div> },
+        { label: 'SegmentedControl roving (pill)', wide: true, node: <LiveSegmented roving items={TAB_ITEMS} aria-label="Roving pills" /> },
+        { label: 'SegmentedControl roving (boxed)', wide: true, node: <LiveSegmented roving variant="boxed" items={TAB_ITEMS} aria-label="Roving boxed" /> },
+        { label: 'roving off (default)', wide: true, node: <LiveSegmented items={TAB_ITEMS} aria-label="Not roving" /> },
+      ],
+    },
     {
       title: 'The sliding indicator',
       note: 'Click between tabs rather than looking at a screenshot: the marker travels. Jump from the first tab to the last to see the full distance, and click fast — a spring picks up an interrupted move from wherever it is, which a tween would not.',

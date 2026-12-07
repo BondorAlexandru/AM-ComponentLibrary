@@ -21,7 +21,7 @@ export interface TabItem<T extends string = string> {
     /** A count or dot rendered after the label. */
     badge?: ReactNode;
 }
-export declare function Tabs<T extends string>({ items, value, onChange, 'aria-label': ariaLabel, className, size, classNames, }: {
+export declare function Tabs<T extends string>({ items, value, onChange, 'aria-label': ariaLabel, className, size, classNames, roving: rovingProp, }: {
     items: TabItem<T>[];
     value: T;
     onChange: (id: T) => void;
@@ -30,8 +30,16 @@ export declare function Tabs<T extends string>({ items, value, onChange, 'aria-l
     size?: 'sm' | 'md';
     /** Per-instance slot classes, after the theme's slots and before `className`. */
     classNames?: SlotClassNames<TabsSlot>;
+    /**
+     * Keyboard model (0.4.7). true: one tab stop (the selected item); Left/Right,
+     * Up/Down, Home/End move between items, wrap at the ends, skip disabled ones,
+     * and select as they move. false (the default, and the CMS's behaviour): every
+     * item is its own tab stop and the arrow keys do nothing. Settable app-wide
+     * with `theme.components.Tabs.defaultProps.roving`.
+     */
+    roving?: boolean;
 }): import("react").JSX.Element;
-export declare function SegmentedControl<T extends string>({ items, value, onChange, 'aria-label': ariaLabel, className, size, variant, classNames, }: {
+export declare function SegmentedControl<T extends string>({ items, value, onChange, 'aria-label': ariaLabel, className, size, variant, classNames, roving: rovingProp, }: {
     items: TabItem<T>[];
     value: T;
     onChange: (id: T) => void;
@@ -46,5 +54,13 @@ export declare function SegmentedControl<T extends string>({ items, value, onCha
     variant?: 'pill' | 'boxed';
     /** Per-instance slot classes, after the theme's slots and before `className`. */
     classNames?: SlotClassNames<SegmentedControlSlot>;
+    /**
+     * Keyboard model (0.4.7). true: one tab stop (the selected item); Left/Right,
+     * Up/Down, Home/End move between items, wrap at the ends, skip disabled ones,
+     * and select as they move. false (the default, and the CMS's behaviour): every
+     * item is its own tab stop and the arrow keys do nothing. Settable app-wide
+     * with `theme.components.SegmentedControl.defaultProps.roving`.
+     */
+    roving?: boolean;
 }): import("react").JSX.Element;
 //# sourceMappingURL=Tabs.d.ts.map

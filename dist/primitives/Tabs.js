@@ -18,14 +18,17 @@ import { motion } from 'motion/react';
 import { cn } from '../lib/cn.js';
 import { SPRING } from '../motion/tokens.js';
 import { useMotionEnabled } from '../motion/components.js';
-import { useComponentSlots, withSlot } from '../theme.js';
-export function Tabs({ items, value, onChange, 'aria-label': ariaLabel, className, size = 'md', classNames, }) {
+import { useRovingSelection } from '../lib/useRovingSelection.js';
+import { useComponentSlots, useComponentTheme, withSlot } from '../theme.js';
+export function Tabs({ items, value, onChange, 'aria-label': ariaLabel, className, size = 'md', classNames, roving: rovingProp, }) {
     // Two tab bars on one page must not share an indicator, or clicking in one
     // slides the other's underline across the screen to meet it.
     const layoutId = `am-tabs-${useId()}`;
     const animate = useMotionEnabled();
     const slots = useComponentSlots('Tabs', classNames);
-    return (_jsx("div", { className: cn('border-hairline border-b', slots.root, className), children: _jsx("div", { role: "tablist", "aria-label": ariaLabel, className: withSlot('-mb-px flex min-w-0 items-center gap-4 overflow-x-auto [scrollbar-width:none] sm:gap-6 [&::-webkit-scrollbar]:hidden', slots.list), children: items.map((t) => (_jsxs("button", { role: "tab", type: "button", "aria-selected": value === t.id, disabled: t.disabled, onClick: () => onChange(t.id), className: cn(
+    const { props: rov } = useComponentTheme('Tabs', { roving: rovingProp });
+    const keys = useRovingSelection(items, value, onChange, rov.roving ?? false);
+    return (_jsx("div", { className: cn('border-hairline border-b', slots.root, className), children: _jsx("div", { role: "tablist", "aria-label": ariaLabel, className: withSlot('-mb-px flex min-w-0 items-center gap-4 overflow-x-auto [scrollbar-width:none] sm:gap-6 [&::-webkit-scrollbar]:hidden', slots.list), children: items.map((t, i) => (_jsxs("button", { ref: keys.ref(i), role: "tab", type: "button", "aria-selected": value === t.id, tabIndex: keys.tabIndex(i), onKeyDown: (e) => keys.onKeyDown(e, i), disabled: t.disabled, onClick: () => onChange(t.id), className: cn(
                 // `before` widens the hit area past the visible text without
                 // adding padding that would break the underline alignment.
                 "focus-visible:ring-accent focus-visible:ring-offset-canvas relative inline-flex items-center gap-1.5 border-b-2 whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none before:absolute before:inset-y-0 before:-inset-x-2 before:content-[''] disabled:cursor-not-allowed disabled:opacity-40", size === 'sm' ? 'py-2 text-[13px] font-medium' : 'py-3 text-sm font-medium', 
@@ -39,18 +42,20 @@ export function Tabs({ items, value, onChange, 'aria-label': ariaLabel, classNam
                         // the padding box; 0 would float two pixels above the border.
                         className: withSlot('bg-accent absolute inset-x-0 -bottom-0.5 h-0.5', slots.indicator), transition: SPRING.snappy }))] }, t.id))) }) }));
 }
-export function SegmentedControl({ items, value, onChange, 'aria-label': ariaLabel, className, size = 'md', variant = 'pill', classNames, }) {
+export function SegmentedControl({ items, value, onChange, 'aria-label': ariaLabel, className, size = 'md', variant = 'pill', classNames, roving: rovingProp, }) {
     const layoutId = `am-segmented-${useId()}`;
     const animate = useMotionEnabled();
     const boxed = variant === 'boxed';
     const slots = useComponentSlots('SegmentedControl', classNames);
+    const { props: rov } = useComponentTheme('SegmentedControl', { roving: rovingProp });
+    const keys = useRovingSelection(items, value, onChange, rov.roving ?? false);
     // The unprefixed slot applies in both modes, then the mode's own on top.
     const s = boxed
         ? { root: slots.boxedRoot, option: slots.boxedOption, optionActive: slots.boxedOptionActive, indicator: slots.boxedIndicator }
         : { root: slots.pillRoot, option: slots.pillOption, optionActive: slots.pillOptionActive, indicator: slots.pillIndicator };
     return (_jsx("nav", { role: "tablist", "aria-label": ariaLabel, className: cn(boxed
             ? cn('inline-flex min-w-0 items-center rounded-[8px] border border-hairline bg-input', size === 'sm' ? 'h-8 gap-0.5 px-0.5' : 'gap-[2px] p-[4px]')
-            : 'flex min-w-0 flex-wrap items-center gap-1', slots.root, s.root, className), children: items.map((t) => (_jsxs("button", { role: "tab", type: "button", "aria-selected": value === t.id, disabled: t.disabled, onClick: () => onChange(t.id), className: cn('relative isolate inline-flex items-center gap-1.5 font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-40', boxed
+            : 'flex min-w-0 flex-wrap items-center gap-1', slots.root, s.root, className), children: items.map((t, i) => (_jsxs("button", { ref: keys.ref(i), role: "tab", type: "button", "aria-selected": value === t.id, tabIndex: keys.tabIndex(i), onKeyDown: (e) => keys.onKeyDown(e, i), disabled: t.disabled, onClick: () => onChange(t.id), className: cn('relative isolate inline-flex items-center gap-1.5 font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-40', boxed
                 ? cn(size === 'sm' ? 'h-7 rounded-md px-2.5 text-xs' : 'rounded-[6px] px-[12px] py-[6px] text-[13px]', value === t.id
                     ? cn('text-accent-text', !animate && 'bg-accent-soft')
                     : 'font-normal text-ink-2 hover:text-ink')

@@ -106,8 +106,11 @@ export type RangeSlot = 'root' | 'labelRow' | 'label' | 'value' | 'track' | 'fil
 export type AvatarSlot = 'root' | 'image' | 'initials'
 /** Inner elements of `Form.TagInput`. `listbox`/`option`/`optionActive` are the suggestions panel. */
 export type TagInputSlot = 'root' | 'tag' | 'tagRemove' | 'input' | 'listbox' | 'option' | 'optionActive'
-/** Inner elements of `RadioCards`. `cardActive` is added on top of `card` for the checked one. */
-export type RadioCardsSlot = 'root' | 'card' | 'cardActive' | 'icon' | 'label' | 'description'
+/**
+ * Inner elements of `RadioCards`. `cardActive`/`iconActive` are added on top of
+ * `card`/`icon` for the checked one; `text` is the label + description column.
+ */
+export type RadioCardsSlot = 'root' | 'card' | 'cardActive' | 'icon' | 'iconActive' | 'text' | 'label' | 'description'
 
 /**
  * Type-only imports: erased at build time, so there is no runtime cycle even
@@ -153,8 +156,8 @@ export interface AmUiTheme {
     ProgressBar?: ComponentConfig<Record<string, unknown>, ProgressBarSlot>
     SegmentedBar?: ComponentConfig<Record<string, unknown>, SegmentedBarSlot>
     Delta?: ComponentConfig<Record<string, unknown>, DeltaSlot>
-    Tabs?: ComponentConfig<Record<string, unknown>, TabsSlot>
-    SegmentedControl?: ComponentConfig<Record<string, unknown>, SegmentedControlSlot>
+    Tabs?: ComponentConfig<{ roving?: boolean }, TabsSlot>
+    SegmentedControl?: ComponentConfig<{ roving?: boolean }, SegmentedControlSlot>
     Stepper?: ComponentConfig<Record<string, unknown>>
     Menu?: ComponentConfig<Record<string, unknown>>
     Dropdown?: ComponentConfig<Record<string, unknown>, DropdownSlot>

@@ -31,6 +31,14 @@ export interface RangeProps {
     label?: ReactNode;
     /** Show the formatted value at the end of the label row. Default true when there is a label. */
     showValue?: boolean;
+    /**
+     * Diameter of the drawn thumb in px (0.4.7). Default 16. Drives the thumb's
+     * size, the fill/thumb position maths and the native thumb's hit area, so a
+     * bigger thumb still reaches both ends exactly under the pointer. If you
+     * resize the thumb with a slot instead, the hit area will not follow — use
+     * this. Settable app-wide through `theme.components.Range.defaultProps`.
+     */
+    thumbSize?: number;
     /** Formats the visible value and `aria-valuetext`, e.g. `(v) => \`${v}%\``. */
     formatValue?: (value: number) => string;
     disabled?: boolean;

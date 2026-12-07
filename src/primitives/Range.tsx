@@ -36,6 +36,14 @@ export interface RangeProps {
   label?: ReactNode
   /** Show the formatted value at the end of the label row. Default true when there is a label. */
   showValue?: boolean
+  /**
+   * Diameter of the drawn thumb in px (0.4.7). Default 16. Drives the thumb's
+   * size, the fill/thumb position maths and the native thumb's hit area, so a
+   * bigger thumb still reaches both ends exactly under the pointer. If you
+   * resize the thumb with a slot instead, the hit area will not follow — use
+   * this. Settable app-wide through `theme.components.Range.defaultProps`.
+   */
+  thumbSize?: number
   /** Formats the visible value and `aria-valuetext`, e.g. `(v) => \`${v}%\``. */
   formatValue?: (value: number) => string
   disabled?: boolean
@@ -47,6 +55,30 @@ export interface RangeProps {
   className?: string
   /** Per-instance slot classes, after the theme's. */
   classNames?: SlotClassNames<RangeSlot>
+}
+
+/** The original 16px classes — unchanged since 0.4.6. */
+const FIXED = {
+  row: 'relative flex h-5 items-center',
+  fill: 'bg-accent h-full w-[calc(var(--am-range-frac)*(100%-16px)+8px)] rounded-full',
+  input:
+    'peer relative z-10 m-0 h-5 w-full cursor-pointer appearance-none bg-transparent focus-visible:outline-none disabled:cursor-not-allowed [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:opacity-0 [&::-moz-range-track]:bg-transparent [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:opacity-0',
+  thumb:
+    'bg-surface border-accent pointer-events-none absolute left-[calc(var(--am-range-frac)*(100%-16px))] h-4 w-4 rounded-full border-2 shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40 peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-canvas',
+}
+
+/**
+ * The same, driven by `--am-range-thumb` (set inline from `thumbSize`). Every
+ * class is a literal Tailwind can see; only the variable's value is runtime.
+ * The row is at least 20px and otherwise as tall as the thumb.
+ */
+const SIZED = {
+  row: 'relative flex h-[max(20px,var(--am-range-thumb))] items-center',
+  fill: 'bg-accent h-full w-[calc(var(--am-range-frac)*(100%-var(--am-range-thumb))+var(--am-range-thumb)/2)] rounded-full',
+  input:
+    'peer relative z-10 m-0 h-[max(20px,var(--am-range-thumb))] w-full cursor-pointer appearance-none bg-transparent focus-visible:outline-none disabled:cursor-not-allowed [&::-moz-range-thumb]:h-[var(--am-range-thumb)] [&::-moz-range-thumb]:w-[var(--am-range-thumb)] [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:opacity-0 [&::-moz-range-track]:bg-transparent [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-thumb]:h-[var(--am-range-thumb)] [&::-webkit-slider-thumb]:w-[var(--am-range-thumb)] [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:opacity-0',
+  thumb:
+    'bg-surface border-accent pointer-events-none absolute left-[calc(var(--am-range-frac)*(100%-var(--am-range-thumb)))] h-[var(--am-range-thumb)] w-[var(--am-range-thumb)] rounded-full border-2 shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40 peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-canvas',
 }
 
 export function Range(inProps: RangeProps) {
@@ -66,8 +98,13 @@ export function Range(inProps: RangeProps) {
     'aria-label': ariaLabel,
     className,
     classNames,
+    thumbSize,
   } = props
   const slots = useComponentSlots('Range', classNames)
+  // 16 (or unset) keeps the original literal classes, so existing output is
+  // byte-identical; any other size switches to the variable-driven set below.
+  const sized = thumbSize != null && thumbSize !== 16
+  const c = sized ? SIZED : FIXED
   const autoId = useId()
   const inputId = id ?? autoId
   const span = max - min
@@ -93,13 +130,17 @@ export function Range(inProps: RangeProps) {
         </div>
       )}
       <div
-        className="relative flex h-5 items-center"
-        style={{ '--am-range-frac': frac, '--am-range-pct': `${frac * 100}%` } as CSSProperties}
+        className={c.row}
+        style={
+          (sized
+            ? { '--am-range-frac': frac, '--am-range-pct': `${frac * 100}%`, '--am-range-thumb': `${thumbSize}px` }
+            : { '--am-range-frac': frac, '--am-range-pct': `${frac * 100}%` }) as unknown as CSSProperties
+        }
       >
         <div aria-hidden className={withSlot('bg-input absolute inset-x-0 h-1.5 overflow-hidden rounded-full', slots.track)}>
           <div
             className={withSlot(
-              'bg-accent h-full w-[calc(var(--am-range-frac)*(100%-16px)+8px)] rounded-full',
+              c.fill,
               slots.fill,
             )}
           />
@@ -116,12 +157,12 @@ export function Range(inProps: RangeProps) {
           aria-label={label == null ? ariaLabel : undefined}
           aria-valuetext={formatValue ? text : undefined}
           onChange={(e) => onChange(Number(e.target.value))}
-          className="peer relative z-10 m-0 h-5 w-full cursor-pointer appearance-none bg-transparent focus-visible:outline-none disabled:cursor-not-allowed [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:opacity-0 [&::-moz-range-track]:bg-transparent [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:opacity-0"
+          className={c.input}
         />
         <span
           aria-hidden
           className={withSlot(
-            'bg-surface border-accent pointer-events-none absolute left-[calc(var(--am-range-frac)*(100%-16px))] h-4 w-4 rounded-full border-2 shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40 peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-canvas',
+            c.thumb,
             slots.thumb,
           )}
         />

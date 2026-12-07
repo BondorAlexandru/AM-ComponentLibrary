@@ -119,11 +119,14 @@ export function RadioCards<T extends string>(inProps: RadioCardsProps<T>) {
             )}
           >
             {o.icon && (
-              <span aria-hidden className={withSlot(cn('mt-0.5 shrink-0', checked ? 'text-accent-text' : 'text-ink-2'), slots.icon)}>
+              <span
+                aria-hidden
+                className={withSlot(cn('mt-0.5 shrink-0', checked ? 'text-accent-text' : 'text-ink-2'), slots.icon, checked && slots.iconActive)}
+              >
                 {o.icon}
               </span>
             )}
-            <span className="min-w-0 flex-1">
+            <span className={withSlot('min-w-0 flex-1', slots.text)}>
               <span className={withSlot('text-ink block text-[13.5px] font-medium', slots.label)}>{o.label}</span>
               {o.description && (
                 <span className={withSlot('text-ink-2 mt-0.5 block text-[12.5px] leading-relaxed', slots.description)}>

@@ -221,6 +221,7 @@ export const formEntry: DocEntry = {
         { name: 'showValue', type: 'boolean', default: 'true with a label', note: 'The formatted value at the end of the label row (aria-hidden — the input announces its own value).' },
         { name: 'formatValue', type: '(value: number) => string', note: 'Formats the visible value and becomes aria-valuetext, so “40%” is read as forty percent, not forty.' },
         { name: 'disabled / id / name / aria-label', type: '…', note: 'Forwarded to the input.' },
+        { name: 'thumbSize', type: 'number', default: '16', note: '0.4.7. Drawn thumb diameter in px. Also sizes the native thumb’s hit area and the fill/thumb position maths, so a big thumb still drags exactly to both ends. Resize the thumb with this, not with a slot — a slot moves the drawing but not the hit area. 16 renders the original classes.' },
         { name: 'className / classNames', type: 'string / { root, labelRow, label, value, track, fill, thumb }', note: 'className on the root, last. Slots: components.Range.slots, then classNames.' },
       ],
     },
@@ -365,6 +366,8 @@ export const formEntry: DocEntry = {
       items: [
         { label: 'with label + formatValue', node: <LiveRange /> },
         { label: 'step=10', node: <LiveRange step={10} initial={30} /> },
+        { label: 'thumbSize={26}', note: 'Drag to each end — the thumb stops flush with the track and the pointer stays on it.', node: <LiveRange thumbSize={26} initial={70} /> },
+        { label: 'thumbSize={26} at max', node: <LiveRange thumbSize={26} initial={100} /> },
         { label: 'at min', node: <LiveRange initial={0} /> },
         { label: 'at max', node: <LiveRange initial={100} /> },
         { label: 'no label (aria-label)', node: <LiveRange label={undefined} aria-label="Volume" /> },
@@ -533,7 +536,7 @@ export const radioCardsEntry: DocEntry = {
         { name: 'columns', type: '1 | 2 | 3 | 4', default: '2', note: 'Cards per row from sm up; always one column on a phone. 4 steps through 2 at sm.' },
         { name: 'aria-label / aria-labelledby', type: 'string', note: 'Names the radiogroup. Set one of them.' },
         { name: 'disabled', type: 'boolean', default: 'false', note: 'Disables every card. Per-card disabled lives on the option.' },
-        { name: 'className / classNames', type: 'string / { root, card, cardActive, icon, label, description }', note: 'className on the grid, last. Slots: components.RadioCards.slots, then classNames. cardActive is added on top of card for the checked one.' },
+        { name: 'className / classNames', type: 'string / { root, card, cardActive, icon, iconActive, text, label, description }', note: 'className on the grid, last. Slots: components.RadioCards.slots, then classNames. cardActive / iconActive are added on top of card / icon for the checked one (0.4.7: iconActive, and text — the label + description column).' },
       ],
     },
   ],
@@ -565,6 +568,16 @@ export const radioCardsEntry: DocEntry = {
           wide: true,
           node: (
             <AmUiProvider theme={{ components: { RadioCards: { slots: { card: 'rounded-[20px]', cardActive: 'border-ink bg-surface-2', label: 'text-[15px] font-semibold' } } } }}>
+              <LiveRadioCards />
+            </AmUiProvider>
+          ),
+        },
+        {
+          label: 'text + iconActive slots',
+          note: "icon: 'rounded-full bg-input p-2', iconActive: 'bg-accent text-on-accent', text: 'pt-1'",
+          wide: true,
+          node: (
+            <AmUiProvider theme={{ components: { RadioCards: { slots: { icon: 'mt-0 rounded-full bg-input p-2', iconActive: 'bg-accent text-on-accent', text: 'pt-1' } } } }}>
               <LiveRadioCards />
             </AmUiProvider>
           ),

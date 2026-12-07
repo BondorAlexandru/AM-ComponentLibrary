@@ -8,13 +8,16 @@
  * same fill bar twice.
  */
 import type { ReactNode } from 'react';
+import { type DeltaSlot, type ProgressBarSlot, type SegmentedBarSlot, type SlotClassNames, type StatSlot } from '../theme.js';
 /** A row in a `BarList` — the shape the CMS's analytics layer already returns. */
 export interface CountRow {
     label: string;
     count: number;
 }
-export declare function Delta({ value }: {
+export declare function Delta({ value, classNames, }: {
     value: number;
+    /** Per-instance slot classes, after the theme's. */
+    classNames?: SlotClassNames<DeltaSlot>;
 }): import("react").JSX.Element;
 export declare function KpiCard({ label, value, delta, hint, }: {
     label: string;
@@ -29,7 +32,7 @@ export declare function KpiCard({ label, value, delta, hint, }: {
  *
  * Values are `tabular-nums` so a column of them does not shimmy as it updates.
  */
-export declare function Stat({ label, value, hint, delta, size, className, }: {
+export declare function Stat({ label, value, hint, delta, size, className, classNames, }: {
     label: ReactNode;
     value: ReactNode;
     hint?: ReactNode;
@@ -38,6 +41,8 @@ export declare function Stat({ label, value, hint, delta, size, className, }: {
      *  xl is the headline figure of a dashboard KPI tile. */
     size?: 'sm' | 'md' | 'lg' | 'xl';
     className?: string;
+    /** Per-instance slot classes, after the theme's slots and before `className`. */
+    classNames?: SlotClassNames<StatSlot>;
 }): import("react").JSX.Element;
 /** Horizontal "bar list" — a labelled ranking with proportional fill bars. */
 export declare function BarList({ title, rows, emptyText, formatLabel, hrefBase, }: {
@@ -76,7 +81,7 @@ export declare function EmptyHint({ children, className }: {
  * The width has to stay an inline style: Tailwind cannot emit a class for a
  * runtime percentage (see §C.3), so `w-[${pct}%]` would silently produce nothing.
  */
-export declare function ProgressBar({ value, max, tone, size, label, showValue, className, }: {
+export declare function ProgressBar({ value, max, tone, size, label, showValue, className, classNames, }: {
     value: number;
     max?: number;
     tone?: 'accent' | 'ok' | 'warn' | 'danger';
@@ -85,6 +90,8 @@ export declare function ProgressBar({ value, max, tone, size, label, showValue, 
     label?: ReactNode;
     showValue?: boolean;
     className?: string;
+    /** Per-instance slot classes, after the theme's slots and before `className`. */
+    classNames?: SlotClassNames<ProgressBarSlot>;
 }): import("react").JSX.Element;
 export interface BarSegment {
     key: string;
@@ -104,9 +111,11 @@ export interface BarSegment {
  * Segments carry their own colour class rather than a variant, for the same
  * reason `Pill` does — a domain set has more states than a union should hold.
  */
-export declare function SegmentedBar({ segments, size, className, }: {
+export declare function SegmentedBar({ segments, size, className, classNames, }: {
     segments: BarSegment[];
     size?: 'sm' | 'md' | 'lg';
     className?: string;
+    /** Per-instance slot classes, after the theme's slots and before `className`. */
+    classNames?: SlotClassNames<SegmentedBarSlot>;
 }): import("react").JSX.Element;
 //# sourceMappingURL=Metrics.d.ts.map

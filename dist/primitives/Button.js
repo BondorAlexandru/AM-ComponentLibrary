@@ -23,7 +23,7 @@ import { cva } from 'class-variance-authority';
 import { motion } from 'motion/react';
 import { cn } from '../lib/cn.js';
 import { Slot } from '../lib/Slot.js';
-import { Spinner, useComponentTheme } from '../theme.js';
+import { Spinner, useComponentSlots, useComponentTheme } from '../theme.js';
 import { H, R, T } from '../tokens/geometry.js';
 import { SPRING } from '../motion/tokens.js';
 import { useMotionEnabled } from '../motion/components.js';
@@ -36,6 +36,12 @@ import { useMotionEnabled } from '../motion/components.js';
 const PRESS = { scale: 0.97 };
 /** Smaller box, so the same proportional squeeze needs a bigger number. */
 const PRESS_ICON = { scale: 0.92 };
+/**
+ * The toggled-on look for `pressed` (0.4.6). Only ever applied when the caller
+ * passes `pressed`, so a button that never heard of the prop is unchanged.
+ * The theme's `pressed` slot (then the instance's) merges after it.
+ */
+const PRESSED = 'bg-accent-soft text-accent-text';
 /**
  * `primary | secondary | tertiary | danger | success | ghost` are the CMS
  * variants; their treatments are frozen (§C.1). `quiet` and `dark` were added
@@ -73,18 +79,19 @@ export const buttonVariants = cva(cn('inline-flex items-center justify-center ga
 export const Button = React.forwardRef(function Button(inProps, ref) {
     const { props, className: themeClassName } = useComponentTheme('Button', inProps);
     const animate = useMotionEnabled();
-    const { children, variant, size, fullWidth, loading = false, leftIcon, rightIcon, disabled, className, asChild = false, ...rest } = props;
-    const classes = cn(buttonVariants({ variant, size, fullWidth }), themeClassName, className);
+    const { children, variant, size, fullWidth, loading = false, leftIcon, rightIcon, disabled, className, asChild = false, pressed, classNames, ...rest } = props;
+    const slots = useComponentSlots('Button', classNames);
+    const classes = cn(buttonVariants({ variant, size, fullWidth }), themeClassName, pressed && PRESSED, pressed && slots.pressed, className);
     const content = (_jsxs(_Fragment, { children: [loading && _jsx(Spinner, { size: 16 }), !loading && leftIcon, children, !loading && rightIcon] }));
     // asChild hands the classes to the child; a disabled/loading state has no
     // meaning on an arbitrary element, so the caller owns that.
     if (asChild) {
-        return (_jsx(Slot, { className: classes, ...rest, children: children }));
+        return (_jsx(Slot, { className: classes, "aria-pressed": pressed, ...rest, children: children }));
     }
     if (!animate) {
-        return (_jsx("button", { ref: ref, disabled: disabled || loading, className: classes, ...rest, children: content }));
+        return (_jsx("button", { ref: ref, disabled: disabled || loading, className: classes, "aria-pressed": pressed, ...rest, children: content }));
     }
-    return (_jsx(motion.button, { ref: ref, disabled: disabled || loading, className: classes, whileTap: PRESS, transition: SPRING.snappy, ...rest, children: content }));
+    return (_jsx(motion.button, { ref: ref, disabled: disabled || loading, className: classes, "aria-pressed": pressed, whileTap: PRESS, transition: SPRING.snappy, ...rest, children: content }));
 });
 export const iconButtonVariants = cva(cn('relative inline-flex items-center justify-center shrink-0', R.control, 'transition-colors duration-150 cursor-pointer', 
 // Widens the hit area past the visible box without changing the layout box.
@@ -113,14 +120,15 @@ export const iconButtonVariants = cva(cn('relative inline-flex items-center just
 export const IconButton = React.forwardRef(function IconButton(inProps, ref) {
     const { props, className: themeClassName } = useComponentTheme('IconButton', inProps);
     const animate = useMotionEnabled();
-    const { icon, variant, size, className, asChild = false, ...rest } = props;
-    const classes = cn(iconButtonVariants({ variant, size }), themeClassName, className);
+    const { icon, variant, size, className, asChild = false, pressed, classNames, ...rest } = props;
+    const slots = useComponentSlots('IconButton', classNames);
+    const classes = cn(iconButtonVariants({ variant, size }), themeClassName, pressed && PRESSED, pressed && slots.pressed, className);
     if (asChild) {
-        return (_jsx(Slot, { className: classes, ...rest, children: icon }));
+        return (_jsx(Slot, { className: classes, "aria-pressed": pressed, ...rest, children: icon }));
     }
     if (!animate) {
-        return (_jsx("button", { ref: ref, className: classes, ...rest, children: icon }));
+        return (_jsx("button", { ref: ref, className: classes, "aria-pressed": pressed, ...rest, children: icon }));
     }
-    return (_jsx(motion.button, { ref: ref, className: classes, whileTap: PRESS_ICON, transition: SPRING.snappy, ...rest, children: icon }));
+    return (_jsx(motion.button, { ref: ref, className: classes, "aria-pressed": pressed, whileTap: PRESS_ICON, transition: SPRING.snappy, ...rest, children: icon }));
 });
 //# sourceMappingURL=Button.js.map

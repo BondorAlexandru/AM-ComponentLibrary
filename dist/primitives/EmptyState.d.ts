@@ -7,6 +7,7 @@
  * reads as a bug. `chrome` defaults to `true`, so the CMS is unchanged.
  */
 import type { ReactNode } from 'react';
+import { type EmptyStateSlot, type SlotClassNames } from '../theme.js';
 export interface EmptyStateProps {
     title: string;
     description?: string;
@@ -16,6 +17,8 @@ export interface EmptyStateProps {
     size?: 'sm' | 'md' | 'lg';
     /** Draw the surface card around the state. `false` for nesting inside a panel. */
     chrome?: boolean;
+    /** Per-instance slot classes, after the theme's slots and before `className`. */
+    classNames?: SlotClassNames<EmptyStateSlot>;
 }
 export declare function EmptyState(inProps: EmptyStateProps): import("react").JSX.Element;
 export declare function EmptyDocumentsIcon({ className }: {

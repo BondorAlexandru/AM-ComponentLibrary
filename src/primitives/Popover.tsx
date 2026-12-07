@@ -27,7 +27,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { cn } from '../lib/cn.js'
 import { pop } from '../motion/variants.js'
 import { useVariants } from '../motion/components.js'
-import { useComponentSlots, withSlot } from '../theme.js'
+import { useComponentSlots, withSlot, type PopoverSlot, type SlotClassNames } from '../theme.js'
 
 /** Lightweight popover — click to open, click-away or Escape to close. */
 export function Popover({
@@ -36,15 +36,18 @@ export function Popover({
   align = 'left',
   width = 'w-56',
   className,
+  classNames,
 }: {
   trigger: (props: { open: boolean; toggle: () => void }) => ReactNode
   children: (close: () => void) => ReactNode
   align?: 'left' | 'right'
   width?: string
   className?: string
+  /** Per-instance slot classes. Only `panel` is read here; the menu parts take their own. */
+  classNames?: SlotClassNames<PopoverSlot>
 }) {
   const [open, setOpen] = useState(false)
-  const slots = useComponentSlots('Popover')
+  const slots = useComponentSlots('Popover', classNames)
   const panelVariants = useVariants(pop)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -95,14 +98,17 @@ export function MenuItem({
   icon,
   danger,
   active,
+  classNames,
 }: {
   children: ReactNode
   onClick?: () => void
   icon?: ReactNode
   danger?: boolean
   active?: boolean
+  /** Per-instance slot classes — `item` and `itemActive` are read. */
+  classNames?: SlotClassNames<PopoverSlot>
 }) {
-  const slots = useComponentSlots('Popover')
+  const slots = useComponentSlots('Popover', classNames)
   return (
     <button
       type="button"
@@ -121,8 +127,15 @@ export function MenuItem({
   )
 }
 
-export function MenuLabel({ children }: { children: ReactNode }) {
-  const slots = useComponentSlots('Popover')
+export function MenuLabel({
+  children,
+  classNames,
+}: {
+  children: ReactNode
+  /** Per-instance slot classes — `label` is read. */
+  classNames?: SlotClassNames<PopoverSlot>
+}) {
+  const slots = useComponentSlots('Popover', classNames)
   return (
     <div className={withSlot('text-ink-3 px-2.5 pt-2 pb-1 text-[10.5px] font-semibold tracking-[0.06em] uppercase', slots.label)}>
       {children}
@@ -130,7 +143,12 @@ export function MenuLabel({ children }: { children: ReactNode }) {
   )
 }
 
-export function MenuSeparator() {
-  const slots = useComponentSlots('Popover')
+export function MenuSeparator({
+  classNames,
+}: {
+  /** Per-instance slot classes — `separator` is read. */
+  classNames?: SlotClassNames<PopoverSlot>
+} = {}) {
+  const slots = useComponentSlots('Popover', classNames)
   return <div className={withSlot('bg-hairline my-1.5 h-px', slots.separator)} />
 }

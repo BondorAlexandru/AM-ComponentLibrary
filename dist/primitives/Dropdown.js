@@ -37,14 +37,14 @@ function optionsFromChildren(children) {
     return out;
 }
 const DEFAULT_TRIGGER = 'h-[var(--am-h-control-md,34px)] w-full rounded-[var(--am-radius-control,8px)] border border-line bg-input pl-[10px] pr-[8px] text-[12.5px] text-ink hover:border-accent/60 focus-visible:outline-none focus-visible:border-accent transition-colors';
-export function Dropdown({ value, onChange, options, children, placeholder = 'Select…', disabled, className = '', 'aria-label': ariaLabel, title, id, name, required, form, }) {
+export function Dropdown({ value, onChange, options, children, placeholder = 'Select…', disabled, className = '', 'aria-label': ariaLabel, title, id, name, required, form, classNames, }) {
     const opts = options ?? optionsFromChildren(children);
     const selected = opts.find((o) => o.value === value);
     const [open, setOpen] = useState(false);
     // Theme slots. Every one is a no-op when absent (`withSlot` returns the
     // original string untouched), which is what keeps this frozen primitive's
     // output byte-identical for an app with no theme — the CMS.
-    const slots = useComponentSlots('Dropdown');
+    const slots = useComponentSlots('Dropdown', classNames);
     const panelVariants = useVariants(pop);
     const [activeIdx, setActiveIdx] = useState(-1);
     const [coords, setCoords] = useState(null);

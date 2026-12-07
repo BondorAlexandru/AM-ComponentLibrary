@@ -18,6 +18,7 @@
  */
 import * as React from 'react';
 import { type VariantProps } from 'class-variance-authority';
+import { type ButtonSlot, type SlotClassNames } from '../theme.js';
 /**
  * `primary | secondary | tertiary | danger | success | ghost` are the CMS
  * variants; their treatments are frozen (§C.1). `quiet` and `dark` were added
@@ -37,6 +38,14 @@ export interface ButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonE
     rightIcon?: React.ReactNode;
     /** Render the child element instead of a `<button>` — a link, a router Link. */
     asChild?: boolean;
+    /**
+     * A toggle button. Sets `aria-pressed`; when true adds the pressed look
+     * (`bg-accent-soft text-accent-text`, then the `pressed` slot). Leave it
+     * undefined for an ordinary button — `false` still announces "not pressed".
+     */
+    pressed?: boolean;
+    /** Per-instance slot classes — `pressed`. After the theme's, before `className`. */
+    classNames?: SlotClassNames<ButtonSlot>;
 }
 export declare const Button: React.ForwardRefExoticComponent<ButtonProps & React.RefAttributes<HTMLButtonElement>>;
 export declare const iconButtonVariants: (props?: ({
@@ -49,6 +58,10 @@ export interface IconButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLBut
     /** Required — an icon-only control with no accessible name is unusable. */
     'aria-label': string;
     asChild?: boolean;
+    /** A toggle icon button — as `Button`'s `pressed`. */
+    pressed?: boolean;
+    /** Per-instance slot classes — `pressed`. */
+    classNames?: SlotClassNames<ButtonSlot>;
 }
 export declare const IconButton: React.ForwardRefExoticComponent<IconButtonProps & React.RefAttributes<HTMLButtonElement>>;
 //# sourceMappingURL=Button.d.ts.map

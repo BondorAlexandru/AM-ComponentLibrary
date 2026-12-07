@@ -13,6 +13,8 @@
 import React, { ReactNode, forwardRef, useId } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Dropdown } from './Dropdown.js'
+import { Range } from './Range.js'
+import { TagInput } from './TagInput.js'
 import { cn } from '../lib/cn.js'
 import { collapse } from '../motion/variants.js'
 import { useVariants } from '../motion/components.js'
@@ -481,4 +483,8 @@ export const Form = {
   Hint,
   Error: FieldError,
   InputGroup,
+  /** 0.4.6 — a slider. See `Range.tsx`. */
+  Range,
+  /** 0.4.6 — a field of removable tags. See `TagInput.tsx`. */
+  TagInput,
 }

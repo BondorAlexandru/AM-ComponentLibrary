@@ -18,7 +18,15 @@ import { formatNumber } from '../lib/format.js'
 import { ArrowDownRight, ArrowUpRight, Minus } from '../icons/index.js'
 import { DURATION, EASE, STAGGER, tween } from '../motion/tokens.js'
 import { AnimatedNumber, useMotionEnabled } from '../motion/components.js'
-import { useComponentSlots, withSlot } from '../theme.js'
+import {
+  useComponentSlots,
+  withSlot,
+  type DeltaSlot,
+  type ProgressBarSlot,
+  type SegmentedBarSlot,
+  type SlotClassNames,
+  type StatSlot,
+} from '../theme.js'
 
 /**
  * Count a figure up only when it is a whole number.
@@ -57,12 +65,19 @@ export interface CountRow {
   count: number
 }
 
-export function Delta({ value }: { value: number }) {
+export function Delta({
+  value,
+  classNames,
+}: {
+  value: number
+  /** Per-instance slot classes, after the theme's. */
+  classNames?: SlotClassNames<DeltaSlot>
+}) {
   const up = value > 0
   const flat = value === 0
   const Icon = flat ? Minus : up ? ArrowUpRight : ArrowDownRight
   const color = flat ? "text-ink-3" : up ? "text-ok" : "text-danger-accent"
-  const slots = useComponentSlots('Delta')
+  const slots = useComponentSlots('Delta', classNames)
   return (
     <span className={withSlot(`inline-flex items-center gap-0.5 text-xs font-medium ${color}`, slots.root)}>
       <Icon className={withSlot("w-3.5 h-3.5", slots.icon)} />
@@ -108,6 +123,7 @@ export function Stat({
   delta,
   size = 'md',
   className,
+  classNames,
 }: {
   label: ReactNode
   value: ReactNode
@@ -117,6 +133,8 @@ export function Stat({
    *  xl is the headline figure of a dashboard KPI tile. */
   size?: 'sm' | 'md' | 'lg' | 'xl'
   className?: string
+  /** Per-instance slot classes, after the theme's slots and before `className`. */
+  classNames?: SlotClassNames<StatSlot>
 }) {
   const valueSize = {
     sm: 'text-[15px] tracking-[-0.01em]',
@@ -124,7 +142,7 @@ export function Stat({
     lg: 'text-[22px] tracking-[-0.02em]',
     xl: 'text-[28px] tracking-[-0.03em]',
   }[size]
-  const slots = useComponentSlots('Stat')
+  const slots = useComponentSlots('Stat', classNames)
   return (
     <div className={cn('min-w-0', slots.root, className)}>
       <p className={withSlot('text-ink-3 truncate text-[11px]', slots.label)}>{label}</p>
@@ -322,6 +340,7 @@ export function ProgressBar({
   label,
   showValue = false,
   className,
+  classNames,
 }: {
   value: number
   max?: number
@@ -331,11 +350,13 @@ export function ProgressBar({
   label?: ReactNode
   showValue?: boolean
   className?: string
+  /** Per-instance slot classes, after the theme's slots and before `className`. */
+  classNames?: SlotClassNames<ProgressBarSlot>
 }) {
   const pct = max <= 0 ? 0 : Math.min(100, Math.max(0, (value / max) * 100))
   const fill = { accent: 'bg-accent', ok: 'bg-ok', warn: 'bg-warn', danger: 'bg-danger-accent' }[tone]
   const enabled = useMotionEnabled()
-  const slots = useComponentSlots('ProgressBar')
+  const slots = useComponentSlots('ProgressBar', classNames)
   return (
     <div className={cn('min-w-0', slots.root, className)}>
       {(label || showValue) && (
@@ -388,13 +409,16 @@ export function SegmentedBar({
   segments,
   size = 'md',
   className,
+  classNames,
 }: {
   segments: BarSegment[]
   size?: 'sm' | 'md' | 'lg'
   className?: string
+  /** Per-instance slot classes, after the theme's slots and before `className`. */
+  classNames?: SlotClassNames<SegmentedBarSlot>
 }) {
   const total = segments.reduce((sum, s) => sum + Math.max(0, s.value), 0)
-  const slots = useComponentSlots('SegmentedBar')
+  const slots = useComponentSlots('SegmentedBar', classNames)
   return (
     <div className={cn('bg-input flex w-full gap-0.5 overflow-hidden rounded-pill', BAR_HEIGHT[size], slots.track, className)}>
       {total === 0

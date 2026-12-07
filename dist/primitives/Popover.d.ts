@@ -20,8 +20,9 @@
  * whole of the exit. See the header of `Overlay.tsx`.
  */
 import { type ReactNode } from 'react';
+import { type PopoverSlot, type SlotClassNames } from '../theme.js';
 /** Lightweight popover — click to open, click-away or Escape to close. */
-export declare function Popover({ trigger, children, align, width, className, }: {
+export declare function Popover({ trigger, children, align, width, className, classNames, }: {
     trigger: (props: {
         open: boolean;
         toggle: () => void;
@@ -30,16 +31,25 @@ export declare function Popover({ trigger, children, align, width, className, }:
     align?: 'left' | 'right';
     width?: string;
     className?: string;
+    /** Per-instance slot classes. Only `panel` is read here; the menu parts take their own. */
+    classNames?: SlotClassNames<PopoverSlot>;
 }): import("react").JSX.Element;
-export declare function MenuItem({ children, onClick, icon, danger, active, }: {
+export declare function MenuItem({ children, onClick, icon, danger, active, classNames, }: {
     children: ReactNode;
     onClick?: () => void;
     icon?: ReactNode;
     danger?: boolean;
     active?: boolean;
+    /** Per-instance slot classes — `item` and `itemActive` are read. */
+    classNames?: SlotClassNames<PopoverSlot>;
 }): import("react").JSX.Element;
-export declare function MenuLabel({ children }: {
+export declare function MenuLabel({ children, classNames, }: {
     children: ReactNode;
+    /** Per-instance slot classes — `label` is read. */
+    classNames?: SlotClassNames<PopoverSlot>;
 }): import("react").JSX.Element;
-export declare function MenuSeparator(): import("react").JSX.Element;
+export declare function MenuSeparator({ classNames, }?: {
+    /** Per-instance slot classes — `separator` is read. */
+    classNames?: SlotClassNames<PopoverSlot>;
+}): import("react").JSX.Element;
 //# sourceMappingURL=Popover.d.ts.map

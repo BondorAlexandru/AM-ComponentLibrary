@@ -38,6 +38,12 @@ export {
   type StatSlot,
   type DeltaSlot,
   type SegmentedBarSlot,
+  type ButtonSlot,
+  type RangeSlot,
+  type AvatarSlot,
+  type TagInputSlot,
+  type RadioCardsSlot,
+  type SlotClassNames,
 } from './theme.js'
 
 // The `asChild` implementation, exported so an app can build its own polymorphic
@@ -101,6 +107,10 @@ export { ConfirmDialog } from './primitives/ConfirmDialog.js'
 export { Dropdown, type DropdownOption, type DropdownChangeEvent } from './primitives/Dropdown.js'
 export { EmptyState, EmptyDocumentsIcon, EmptySearchIcon, EmptyImageIcon } from './primitives/EmptyState.js'
 export { Form } from './primitives/Form.js'
+export type { RangeProps } from './primitives/Range.js'
+export type { TagInputProps } from './primitives/TagInput.js'
+export { Avatar, type AvatarProps, type AvatarSize } from './primitives/Avatar.js'
+export { RadioCards, type RadioCardsProps, type RadioCardOption } from './primitives/RadioCards.js'
 export { Menu, type MenuItem as MenuItemDescriptor } from './primitives/Menu.js'
 export { MediaThumb, isVideoUrl, type MediaThumbProps } from './primitives/MediaThumb.js'
 export { Skeleton } from './primitives/Skeleton.js'

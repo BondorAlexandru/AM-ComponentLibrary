@@ -19,12 +19,12 @@ import { cn } from '../lib/cn.js';
 import { SPRING } from '../motion/tokens.js';
 import { useMotionEnabled } from '../motion/components.js';
 import { useComponentSlots, withSlot } from '../theme.js';
-export function Tabs({ items, value, onChange, 'aria-label': ariaLabel, className, size = 'md', }) {
+export function Tabs({ items, value, onChange, 'aria-label': ariaLabel, className, size = 'md', classNames, }) {
     // Two tab bars on one page must not share an indicator, or clicking in one
     // slides the other's underline across the screen to meet it.
     const layoutId = `am-tabs-${useId()}`;
     const animate = useMotionEnabled();
-    const slots = useComponentSlots('Tabs');
+    const slots = useComponentSlots('Tabs', classNames);
     return (_jsx("div", { className: cn('border-hairline border-b', slots.root, className), children: _jsx("div", { role: "tablist", "aria-label": ariaLabel, className: withSlot('-mb-px flex min-w-0 items-center gap-4 overflow-x-auto [scrollbar-width:none] sm:gap-6 [&::-webkit-scrollbar]:hidden', slots.list), children: items.map((t) => (_jsxs("button", { role: "tab", type: "button", "aria-selected": value === t.id, disabled: t.disabled, onClick: () => onChange(t.id), className: cn(
                 // `before` widens the hit area past the visible text without
                 // adding padding that would break the underline alignment.
@@ -39,11 +39,11 @@ export function Tabs({ items, value, onChange, 'aria-label': ariaLabel, classNam
                         // the padding box; 0 would float two pixels above the border.
                         className: withSlot('bg-accent absolute inset-x-0 -bottom-0.5 h-0.5', slots.indicator), transition: SPRING.snappy }))] }, t.id))) }) }));
 }
-export function SegmentedControl({ items, value, onChange, 'aria-label': ariaLabel, className, size = 'md', variant = 'pill', }) {
+export function SegmentedControl({ items, value, onChange, 'aria-label': ariaLabel, className, size = 'md', variant = 'pill', classNames, }) {
     const layoutId = `am-segmented-${useId()}`;
     const animate = useMotionEnabled();
     const boxed = variant === 'boxed';
-    const slots = useComponentSlots('SegmentedControl');
+    const slots = useComponentSlots('SegmentedControl', classNames);
     // The unprefixed slot applies in both modes, then the mode's own on top.
     const s = boxed
         ? { root: slots.boxedRoot, option: slots.boxedOption, optionActive: slots.boxedOptionActive, indicator: slots.boxedIndicator }

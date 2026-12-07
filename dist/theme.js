@@ -53,14 +53,28 @@ export function useComponentTheme(name, props) {
 /** Shared so a component with no themed slots gets a stable reference. */
 const EMPTY_SLOTS = Object.freeze({});
 /**
- * The theme's slot classes for a compound component — an empty object when the
- * theme names none. Merge each one after the element's default classes and
- * before the call site's, through `withSlot` so an absent slot is a no-op.
+ * The slot classes for a compound component: the theme's, then the instance's
+ * own `classNames` prop (0.4.6) on top. Returns the shared empty object when
+ * neither names anything. Merge each one after the element's default classes
+ * and before the call site's `className`, through `withSlot` so an absent slot
+ * is a no-op.
+ *
+ * Per element: default classes → theme slot → `classNames[slot]` → `className`
+ * (the last only where the component has one for that element, i.e. its root).
  */
-export function useComponentSlots(name) {
+export function useComponentSlots(name, local) {
     const { theme } = useAmUi();
-    const slots = theme.components?.[name]?.slots;
-    return (slots ?? EMPTY_SLOTS);
+    const themed = theme.components?.[name]?.slots;
+    if (!local)
+        return (themed ?? EMPTY_SLOTS);
+    if (!themed)
+        return local;
+    const merged = { ...themed };
+    for (const key in local) {
+        const value = local[key];
+        merged[key] = merged[key] ? [merged[key], value] : value;
+    }
+    return merged;
 }
 /**
  * `base` untouched when every extra is empty, `cn(base, ...extras)` otherwise.

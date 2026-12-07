@@ -31,6 +31,8 @@ export { ConfirmDialog } from './primitives/ConfirmDialog.js';
 export { Dropdown } from './primitives/Dropdown.js';
 export { EmptyState, EmptyDocumentsIcon, EmptySearchIcon, EmptyImageIcon } from './primitives/EmptyState.js';
 export { Form } from './primitives/Form.js';
+export { Avatar } from './primitives/Avatar.js';
+export { RadioCards } from './primitives/RadioCards.js';
 export { Menu } from './primitives/Menu.js';
 export { MediaThumb, isVideoUrl } from './primitives/MediaThumb.js';
 export { Skeleton } from './primitives/Skeleton.js';

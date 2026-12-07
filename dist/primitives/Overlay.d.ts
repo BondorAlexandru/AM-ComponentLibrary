@@ -22,7 +22,8 @@
  * on the white surface.
  */
 import { type ReactNode } from 'react';
-export declare function Drawer({ open, onClose, children, width, label, className, dismissible, }: {
+import { type DrawerSlot, type ModalSlot, type SlotClassNames } from '../theme.js';
+export declare function Drawer({ open, onClose, children, width, label, className, dismissible, classNames, }: {
     open: boolean;
     onClose: () => void;
     children: ReactNode;
@@ -35,6 +36,8 @@ export declare function Drawer({ open, onClose, children, width, label, classNam
      * through your own controls. Use it while something is saving or uploading.
      */
     dismissible?: boolean;
+    /** Per-instance slot classes, after the theme's slots and before `className`. */
+    classNames?: SlotClassNames<DrawerSlot>;
 }): import("react").ReactPortal | null;
 export interface ModalProps {
     open: boolean;
@@ -58,6 +61,8 @@ export interface ModalProps {
      * `components.Modal.defaultProps.closeIcon`.
      */
     closeIcon?: ReactNode;
+    /** Per-instance slot classes, after the theme's slots and before `className`. */
+    classNames?: SlotClassNames<ModalSlot>;
 }
 export declare function Modal(inProps: ModalProps): import("react").ReactPortal | null;
 //# sourceMappingURL=Overlay.d.ts.map

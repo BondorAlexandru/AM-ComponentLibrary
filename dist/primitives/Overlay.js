@@ -60,9 +60,9 @@ function useOverlayBehaviour(open, onClose, dismissible = true) {
     }, [open]);
     return ref;
 }
-export function Drawer({ open, onClose, children, width = 'max-w-[min(1120px,94vw)]', label, className, dismissible = true, }) {
+export function Drawer({ open, onClose, children, width = 'max-w-[min(1120px,94vw)]', label, className, dismissible = true, classNames, }) {
     const ref = useOverlayBehaviour(open, onClose, dismissible);
-    const slots = useComponentSlots('Drawer');
+    const slots = useComponentSlots('Drawer', classNames);
     const scrim = useVariants(fade);
     const panel = useVariants(slideFromRight);
     // The portal used to be guarded by `if (!open) return null`, which also
@@ -76,8 +76,8 @@ export function Modal(inProps) {
     // Routed through the theme like Button, so an app can set `closeIcon` (or
     // any other prop) once, and `components.Modal.className` lands on the panel.
     const { props, className: themeClassName } = useComponentTheme('Modal', inProps);
-    const { open, onClose, title, description, children, footer, width = 'max-w-[520px]', className, dismissible = true, closeIcon, } = props;
-    const slots = useComponentSlots('Modal');
+    const { open, onClose, title, description, children, footer, width = 'max-w-[520px]', className, dismissible = true, closeIcon, classNames, } = props;
+    const slots = useComponentSlots('Modal', classNames);
     const ref = useOverlayBehaviour(open, onClose, dismissible);
     const scrim = useVariants(fade);
     const panel = useVariants(popCentered);

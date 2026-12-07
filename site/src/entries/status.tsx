@@ -1,4 +1,4 @@
-import { Badge, Pill, Status, Tag } from '@am/ui'
+import { AmUiProvider, Avatar, Badge, Pill, Status, Tag } from '@am/ui'
 import type { DocEntry } from '../types.ts'
 
 const BADGE_VARIANTS = ['primary', 'secondary', 'success', 'danger', 'warning', 'neutral'] as const
@@ -135,6 +135,81 @@ export const pillEntry: DocEntry = {
         ) },
         { label: 'dot without tint', node: <Pill dot="bg-danger-accent">Overdue</Pill> },
         { label: 'solid fill', note: 'On a solid fill the dot needs the on-* role, not the hue.', node: <Pill className="bg-danger-accent text-on-danger border-transparent" dot="bg-on-danger">Rejected</Pill> },
+      ],
+    },
+  ],
+}
+
+const AVATAR_SIZES = ['xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const
+/** An inline SVG stands in for a photo without a network request; a malformed data URL shows the fallback. */
+const BROKEN = 'data:image/png;base64,broken'
+const PHOTO =
+  'data:image/svg+xml;utf8,' +
+  encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='#888'/><circle cx='32' cy='26' r='12' fill='#ccc'/><rect x='14' y='42' width='36' height='22' rx='11' fill='#ccc'/></svg>")
+
+export const avatarEntry: DocEntry = {
+  id: 'avatar',
+  name: 'Avatar',
+  group: 'Status',
+  origin: 'library',
+  covers: ['Avatar'],
+  imports: "import { Avatar } from '@am/ui'",
+  summary:
+    'A person or organisation as a small round mark: their photo when it loads, their initials when it does not. Use it beside a name, in a list row, or stacked to show who is on something.',
+  props: [
+    {
+      rows: [
+        { name: 'name', type: 'string', required: true, note: 'Builds the initials (first letters of the first and last words) and the accessible name.' },
+        { name: 'src', type: 'string | null', note: 'Photo URL. Missing, empty or failing to load → initials. A new src gets a fresh chance to load.' },
+        { name: 'initials', type: 'string', note: 'Override the computed initials. At most two characters show.' },
+        { name: 'size', type: "'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'", default: "'md'", note: '20 · 24 · 32 · 40 · 48 · 64px.' },
+        { name: 'tint', type: 'string', default: "'bg-accent-soft text-accent-text'", note: 'Fill + text classes for the initials, e.g. a per-person colour. A className rather than a union, like Pill: a set of person colours is domain data.' },
+        { name: 'decorative', type: 'boolean', default: 'false', note: 'aria-hidden, for when the name is already written next to it. Otherwise the avatar is role="img" named name.' },
+        { name: 'className / classNames', type: 'string / { root, image, initials }', note: 'className on the root, last. Slots: components.Avatar.slots, then classNames.' },
+      ],
+    },
+  ],
+  notes: [
+    'Library-original (0.4.6), added for AM Campaigns at the product owner’s request (it uses @am/ui for everything); the CMS does not use it yet — see CLAUDE.md, Known gaps.',
+    'Pass a tint with an on-* text role (bg-ok text-on-ok), never a fill alone: initials in ink-3 on a saturated fill fail contrast in one theme or the other (§C.2).',
+  ],
+  states: [
+    {
+      title: 'Sizes',
+      cols: 3,
+      items: AVATAR_SIZES.map((s) => ({ label: `size="${s}"`, node: <Avatar name="Ana Pop" size={s} /> })),
+    },
+    {
+      title: 'Content',
+      cols: 3,
+      items: [
+        { label: 'initials', node: <Avatar name="Priya Shah" size="lg" /> },
+        { label: 'one-word name', node: <Avatar name="Jonah" size="lg" /> },
+        { label: 'image', node: <Avatar name="Ioana Marin" src={PHOTO} size="lg" /> },
+        { label: 'image failed → initials', node: <Avatar name="Ioana Marin" src={BROKEN} size="lg" /> },
+        { label: 'initials override', node: <Avatar name="Northbank Coffee" initials="NC" size="lg" /> },
+        { label: 'decorative (aria-hidden)', node: <span className="text-ink flex items-center gap-2 text-[13px]"><Avatar name="Alex B" decorative size="sm" />Alex B</span> },
+      ],
+    },
+    {
+      title: 'Tints and slots',
+      cols: 3,
+      items: [
+        { label: "tint='bg-ok text-on-ok'", node: <Avatar name="Ok Person" tint="bg-ok text-on-ok" size="lg" /> },
+        { label: "tint='bg-ink text-canvas'", node: <Avatar name="Ink Person" tint="bg-ink text-canvas" size="lg" /> },
+        {
+          label: 'theme slots',
+          note: "root: 'ring-2 ring-surface', initials: 'font-bold'",
+          node: (
+            <AmUiProvider theme={{ components: { Avatar: { slots: { root: 'ring-2 ring-surface', initials: 'font-bold' } } } }}>
+              <span className="flex -space-x-2">
+                <Avatar name="Ana Pop" size="lg" />
+                <Avatar name="Priya Shah" size="lg" tint="bg-ok text-on-ok" />
+                <Avatar name="Jonah" size="lg" tint="bg-ink text-canvas" />
+              </span>
+            </AmUiProvider>
+          ),
+        },
       ],
     },
   ],

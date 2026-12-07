@@ -7,6 +7,7 @@
  * { target: { value } }, so existing `(e) => e.target.value` handlers work.
  */
 import React, { ReactNode } from 'react';
+import { type DropdownSlot, type SlotClassNames } from '../theme.js';
 export interface DropdownOption {
     value: string;
     label: ReactNode;
@@ -40,7 +41,9 @@ interface DropdownProps {
     name?: string;
     required?: boolean;
     form?: string;
+    /** Per-instance slot classes, after the theme's slots and before `className`. */
+    classNames?: SlotClassNames<DropdownSlot>;
 }
-export declare function Dropdown({ value, onChange, options, children, placeholder, disabled, className, 'aria-label': ariaLabel, title, id, name, required, form, }: DropdownProps): React.JSX.Element;
+export declare function Dropdown({ value, onChange, options, children, placeholder, disabled, className, 'aria-label': ariaLabel, title, id, name, required, form, classNames, }: DropdownProps): React.JSX.Element;
 export {};
 //# sourceMappingURL=Dropdown.d.ts.map

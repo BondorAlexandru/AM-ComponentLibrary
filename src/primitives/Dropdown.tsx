@@ -23,7 +23,7 @@ import { pop } from '../motion/variants.js'
 import { useVariants } from '../motion/components.js'
 import { ChevronDown, Check } from '../icons/index.js'
 import { cn } from '../lib/cn.js'
-import { useComponentSlots, withSlot } from '../theme.js'
+import { useComponentSlots, withSlot, type DropdownSlot, type SlotClassNames } from '../theme.js'
 
 export interface DropdownOption {
   value: string
@@ -58,6 +58,8 @@ interface DropdownProps {
   name?: string
   required?: boolean
   form?: string
+  /** Per-instance slot classes, after the theme's slots and before `className`. */
+  classNames?: SlotClassNames<DropdownSlot>
 }
 
 /** Recursively pull { value, label } out of <option>/<optgroup> children. */
@@ -100,6 +102,7 @@ export function Dropdown({
   name,
   required,
   form,
+  classNames,
 }: DropdownProps) {
   const opts = options ?? optionsFromChildren(children)
   const selected = opts.find((o) => o.value === value)
@@ -108,7 +111,7 @@ export function Dropdown({
   // Theme slots. Every one is a no-op when absent (`withSlot` returns the
   // original string untouched), which is what keeps this frozen primitive's
   // output byte-identical for an app with no theme — the CMS.
-  const slots = useComponentSlots('Dropdown')
+  const slots = useComponentSlots('Dropdown', classNames)
   const panelVariants = useVariants(pop)
   const [activeIdx, setActiveIdx] = useState(-1)
   const [coords, setCoords] = useState<{ top: number; left: number; width: number } | null>(null)

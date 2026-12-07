@@ -12,6 +12,7 @@
  * Rule of thumb: underline for navigating a page, pills for filtering a panel.
  */
 import { type ReactNode } from 'react';
+import { type SegmentedControlSlot, type SlotClassNames, type TabsSlot } from '../theme.js';
 export interface TabItem<T extends string = string> {
     id: T;
     label: ReactNode;
@@ -20,15 +21,17 @@ export interface TabItem<T extends string = string> {
     /** A count or dot rendered after the label. */
     badge?: ReactNode;
 }
-export declare function Tabs<T extends string>({ items, value, onChange, 'aria-label': ariaLabel, className, size, }: {
+export declare function Tabs<T extends string>({ items, value, onChange, 'aria-label': ariaLabel, className, size, classNames, }: {
     items: TabItem<T>[];
     value: T;
     onChange: (id: T) => void;
     'aria-label'?: string;
     className?: string;
     size?: 'sm' | 'md';
+    /** Per-instance slot classes, after the theme's slots and before `className`. */
+    classNames?: SlotClassNames<TabsSlot>;
 }): import("react").JSX.Element;
-export declare function SegmentedControl<T extends string>({ items, value, onChange, 'aria-label': ariaLabel, className, size, variant, }: {
+export declare function SegmentedControl<T extends string>({ items, value, onChange, 'aria-label': ariaLabel, className, size, variant, classNames, }: {
     items: TabItem<T>[];
     value: T;
     onChange: (id: T) => void;
@@ -41,5 +44,7 @@ export declare function SegmentedControl<T extends string>({ items, value, onCha
      * active segment — the range picker, the heat-map filters, the theme toggle.
      */
     variant?: 'pill' | 'boxed';
+    /** Per-instance slot classes, after the theme's slots and before `className`. */
+    classNames?: SlotClassNames<SegmentedControlSlot>;
 }): import("react").JSX.Element;
 //# sourceMappingURL=Tabs.d.ts.map

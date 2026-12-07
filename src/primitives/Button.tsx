@@ -24,7 +24,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { motion } from 'motion/react'
 import { cn } from '../lib/cn.js'
 import { Slot } from '../lib/Slot.js'
-import { Spinner, useComponentTheme } from '../theme.js'
+import { Spinner, useComponentSlots, useComponentTheme, type ButtonSlot, type SlotClassNames } from '../theme.js'
 import { H, R, T } from '../tokens/geometry.js'
 import { SPRING } from '../motion/tokens.js'
 import { useMotionEnabled } from '../motion/components.js'
@@ -38,6 +38,13 @@ import { useMotionEnabled } from '../motion/components.js'
 const PRESS = { scale: 0.97 } as const
 /** Smaller box, so the same proportional squeeze needs a bigger number. */
 const PRESS_ICON = { scale: 0.92 } as const
+
+/**
+ * The toggled-on look for `pressed` (0.4.6). Only ever applied when the caller
+ * passes `pressed`, so a button that never heard of the prop is unchanged.
+ * The theme's `pressed` slot (then the instance's) merges after it.
+ */
+const PRESSED = 'bg-accent-soft text-accent-text'
 
 /**
  * `primary | secondary | tertiary | danger | success | ghost` are the CMS
@@ -94,6 +101,14 @@ export interface ButtonProps
   rightIcon?: React.ReactNode
   /** Render the child element instead of a `<button>` — a link, a router Link. */
   asChild?: boolean
+  /**
+   * A toggle button. Sets `aria-pressed`; when true adds the pressed look
+   * (`bg-accent-soft text-accent-text`, then the `pressed` slot). Leave it
+   * undefined for an ordinary button — `false` still announces "not pressed".
+   */
+  pressed?: boolean
+  /** Per-instance slot classes — `pressed`. After the theme's, before `className`. */
+  classNames?: SlotClassNames<ButtonSlot>
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(inProps, ref) {
@@ -110,10 +125,19 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
     disabled,
     className,
     asChild = false,
+    pressed,
+    classNames,
     ...rest
   } = props
+  const slots = useComponentSlots('Button', classNames)
 
-  const classes = cn(buttonVariants({ variant, size, fullWidth }), themeClassName, className)
+  const classes = cn(
+    buttonVariants({ variant, size, fullWidth }),
+    themeClassName,
+    pressed && PRESSED,
+    pressed && slots.pressed,
+    className,
+  )
 
   const content = (
     <>
@@ -128,7 +152,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
   // meaning on an arbitrary element, so the caller owns that.
   if (asChild) {
     return (
-      <Slot className={classes} {...(rest as React.HTMLAttributes<HTMLElement>)}>
+      <Slot className={classes} aria-pressed={pressed} {...(rest as React.HTMLAttributes<HTMLElement>)}>
         {children}
       </Slot>
     )
@@ -136,7 +160,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
 
   if (!animate) {
     return (
-      <button ref={ref} disabled={disabled || loading} className={classes} {...rest}>
+      <button ref={ref} disabled={disabled || loading} className={classes} aria-pressed={pressed} {...rest}>
         {content}
       </button>
     )
@@ -147,6 +171,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
       ref={ref}
       disabled={disabled || loading}
       className={classes}
+      aria-pressed={pressed}
       whileTap={PRESS}
       transition={SPRING.snappy}
       // React's and Motion's drag/animation handlers share names but not
@@ -201,6 +226,10 @@ export interface IconButtonProps
   /** Required — an icon-only control with no accessible name is unusable. */
   'aria-label': string
   asChild?: boolean
+  /** A toggle icon button — as `Button`'s `pressed`. */
+  pressed?: boolean
+  /** Per-instance slot classes — `pressed`. */
+  classNames?: SlotClassNames<ButtonSlot>
 }
 
 export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
@@ -209,12 +238,19 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(f
 ) {
   const { props, className: themeClassName } = useComponentTheme('IconButton', inProps)
   const animate = useMotionEnabled()
-  const { icon, variant, size, className, asChild = false, ...rest } = props
-  const classes = cn(iconButtonVariants({ variant, size }), themeClassName, className)
+  const { icon, variant, size, className, asChild = false, pressed, classNames, ...rest } = props
+  const slots = useComponentSlots('IconButton', classNames)
+  const classes = cn(
+    iconButtonVariants({ variant, size }),
+    themeClassName,
+    pressed && PRESSED,
+    pressed && slots.pressed,
+    className,
+  )
 
   if (asChild) {
     return (
-      <Slot className={classes} {...(rest as React.HTMLAttributes<HTMLElement>)}>
+      <Slot className={classes} aria-pressed={pressed} {...(rest as React.HTMLAttributes<HTMLElement>)}>
         {icon}
       </Slot>
     )
@@ -222,7 +258,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(f
 
   if (!animate) {
     return (
-      <button ref={ref} className={classes} {...rest}>
+      <button ref={ref} className={classes} aria-pressed={pressed} {...rest}>
         {icon}
       </button>
     )
@@ -232,6 +268,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(f
     <motion.button
       ref={ref}
       className={classes}
+      aria-pressed={pressed}
       whileTap={PRESS_ICON}
       transition={SPRING.snappy}
       {...(rest as React.ComponentProps<typeof motion.button>)}

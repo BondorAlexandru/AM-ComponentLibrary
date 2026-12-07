@@ -15,8 +15,8 @@ export function EmptyState(inProps) {
     // read slots for the inner elements. With no theme both are no-ops and the
     // markup is the CMS's, byte for byte.
     const { props, className: themeClassName } = useComponentTheme('EmptyState', inProps);
-    const { title, description, icon, action, className = '', size = 'md', chrome = true, } = props;
-    const slots = useComponentSlots('EmptyState');
+    const { title, description, icon, action, className = '', size = 'md', chrome = true, classNames, } = props;
+    const slots = useComponentSlots('EmptyState', classNames);
     const sizeClasses = {
         sm: 'py-8',
         md: 'py-12',

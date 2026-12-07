@@ -19,7 +19,7 @@ import { motion } from 'motion/react'
 import { cn } from '../lib/cn.js'
 import { SPRING } from '../motion/tokens.js'
 import { useMotionEnabled } from '../motion/components.js'
-import { useComponentSlots, withSlot } from '../theme.js'
+import { useComponentSlots, withSlot, type SegmentedControlSlot, type SlotClassNames, type TabsSlot } from '../theme.js'
 
 export interface TabItem<T extends string = string> {
   id: T
@@ -37,6 +37,7 @@ export function Tabs<T extends string>({
   'aria-label': ariaLabel,
   className,
   size = 'md',
+  classNames,
 }: {
   items: TabItem<T>[]
   value: T
@@ -44,12 +45,14 @@ export function Tabs<T extends string>({
   'aria-label'?: string
   className?: string
   size?: 'sm' | 'md'
+  /** Per-instance slot classes, after the theme's slots and before `className`. */
+  classNames?: SlotClassNames<TabsSlot>
 }) {
   // Two tab bars on one page must not share an indicator, or clicking in one
   // slides the other's underline across the screen to meet it.
   const layoutId = `am-tabs-${useId()}`
   const animate = useMotionEnabled()
-  const slots = useComponentSlots('Tabs')
+  const slots = useComponentSlots('Tabs', classNames)
   return (
     <div className={cn('border-hairline border-b', slots.root, className)}>
       <div
@@ -111,6 +114,7 @@ export function SegmentedControl<T extends string>({
   className,
   size = 'md',
   variant = 'pill',
+  classNames,
 }: {
   items: TabItem<T>[]
   value: T
@@ -124,11 +128,13 @@ export function SegmentedControl<T extends string>({
    * active segment — the range picker, the heat-map filters, the theme toggle.
    */
   variant?: 'pill' | 'boxed'
+  /** Per-instance slot classes, after the theme's slots and before `className`. */
+  classNames?: SlotClassNames<SegmentedControlSlot>
 }) {
   const layoutId = `am-segmented-${useId()}`
   const animate = useMotionEnabled()
   const boxed = variant === 'boxed'
-  const slots = useComponentSlots('SegmentedControl')
+  const slots = useComponentSlots('SegmentedControl', classNames)
   // The unprefixed slot applies in both modes, then the mode's own on top.
   const s = boxed
     ? { root: slots.boxedRoot, option: slots.boxedOption, optionActive: slots.boxedOptionActive, indicator: slots.boxedIndicator }

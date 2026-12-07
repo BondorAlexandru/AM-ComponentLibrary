@@ -227,6 +227,15 @@ function SlotDemo({ themed }: { themed: boolean }) {
   )
 }
 
+function ClassNamesDemo(props: { classNames?: React.ComponentProps<typeof SegmentedControl>['classNames']; className?: string }) {
+  const [v, setV] = useState('live')
+  return (
+    <AmUiProvider theme={{ components: { SegmentedControl: { slots: { root: 'rounded-full border border-hairline bg-input p-1', option: 'rounded-full', indicator: 'rounded-full bg-accent' } } } }}>
+      <SegmentedControl items={SLOT_ITEMS} value={v} onChange={setV} aria-label="classNames demo" {...props} />
+    </AmUiProvider>
+  )
+}
+
 export const customisingEntry: DocEntry = {
   id: 'customising',
   name: 'Customising',
@@ -265,7 +274,11 @@ export const customisingEntry: DocEntry = {
         { name: 'EmptyState', type: 'EmptyStateSlot', note: '0.4.5. root · chrome (only while the card is drawn) · icon · title · description · action. Also reads defaultProps (chrome, size) and className.' },
         { name: 'Stat / Delta', type: 'StatSlot / DeltaSlot', note: '0.4.5. Stat: root · label · value · meta · hint. Delta: root · icon.' },
         { name: 'ProgressBar / SegmentedBar', type: 'ProgressBarSlot / SegmentedBarSlot', note: '0.4.5. ProgressBar: root · labelRow · label · value · track · fill. SegmentedBar: track · segment.' },
-        { name: 'useComponentSlots(name)', type: '(name) => Partial<Record<Slot, ClassValue>>', note: 'The hook the components use. Returns the theme’s slots for that component, or an empty object. For an app composing its own compound component on the same theme.' },
+        { name: 'Button / IconButton', type: 'ButtonSlot', note: '0.4.6. pressed — added while pressed is true, after the default pressed look.' },
+        { name: 'Range / TagInput', type: 'RangeSlot / TagInputSlot', note: '0.4.6. Range: root · labelRow · label · value · track · fill · thumb. TagInput: root · tag · tagRemove · input · listbox · option · optionActive.' },
+        { name: 'Avatar / RadioCards', type: 'AvatarSlot / RadioCardsSlot', note: '0.4.6. Avatar: root · image · initials. RadioCards: root · card · cardActive · icon · label · description.' },
+        { name: 'classNames (prop)', type: 'SlotClassNames<Slot>', note: '0.4.6. The same slot names on one instance: classNames={{ root: …, indicator: … }}. Merged after the theme slot and before className. Every slotted component takes it (MenuItem/MenuLabel/MenuSeparator each read their own key).' },
+        { name: 'useComponentSlots(name, classNames?)', type: '(name, local?) => Partial<Record<Slot, ClassValue>>', note: 'The hook the components use: the theme’s slots with the instance’s classNames merged on top, or an empty object. For an app composing its own compound component on the same theme.' },
       ],
     },
   ],
@@ -278,6 +291,7 @@ export const customisingEntry: DocEntry = {
     'Slots follow the same order per inner element: the component’s default classes, then the theme slot, then whatever the call site passes for that element. A slot only reaches elements a className cannot — the modal header, the active tab, the dropdown panel.',
     'An unset slot is a true no-op: the element renders the exact string it did before slots existed, not merely an equivalent one after tailwind-merge. That is what lets the CMS (no theme) take 0.4.4 without its markup moving; theme-slots.test.tsx pins the strings.',
     'Slots are type-checked per component (ModalSlot, TabsSlot, …) when written inline in an AmUiTheme. ConfirmDialog and Menu are CMS-canonical and take no slots.',
+    'Per element the full order is: default classes → theme slot → classNames[slot] → className (className only reaches the root). So one instance can differ from the app theme without a fork, and a call-site className still has the last word.'
   ],
   states: [
     {
@@ -299,6 +313,16 @@ export const customisingEntry: DocEntry = {
       items: [
         { label: 'no theme (what the CMS renders)', node: <SlotDemo themed={false} /> },
         { label: 'theme with slots', node: <SlotDemo themed /> },
+      ],
+    },
+    {
+      title: 'Layer 2c — classNames: one instance, its own slots',
+      note: 'All three sit inside the same slotted theme (pill tray). The second overrides the tray and the moving tile for itself only — the marketing-page case.',
+      cols: 3,
+      items: [
+        { label: 'theme only', node: <ClassNamesDemo /> },
+        { label: "classNames={{ root, indicator }}", node: <ClassNamesDemo classNames={{ root: 'bg-surface-2 border-transparent', indicator: 'bg-ink' }} /> },
+        { label: '+ className (wins on root)', node: <ClassNamesDemo classNames={{ root: 'bg-surface-2', indicator: 'bg-ink' }} className="bg-accent-soft" /> },
       ],
     },
     {

@@ -1,8 +1,8 @@
 import type { DocEntry } from './types.ts'
 import { buttonEntry, iconButtonEntry } from './entries/actions.tsx'
-import { badgeEntry, pillEntry } from './entries/status.tsx'
+import { avatarEntry, badgeEntry, pillEntry } from './entries/status.tsx'
 import { cardEntry, emptyStateEntry, mediaThumbEntry, skeletonEntry } from './entries/containers.tsx'
-import { dropdownEntry, formEntry } from './entries/forms.tsx'
+import { dropdownEntry, formEntry, radioCardsEntry } from './entries/forms.tsx'
 import { confirmDialogEntry, menuEntry, modalEntry, popoverEntry, toastEntry } from './entries/overlays.tsx'
 import { iconsEntry, spinnerEntry, tokensEntry, utilsEntry } from './entries/foundations.tsx'
 import { motionEntry } from './entries/motion.tsx'
@@ -28,12 +28,14 @@ export const ENTRIES: DocEntry[] = [
   iconButtonEntry,
   badgeEntry,
   pillEntry,
+  avatarEntry,
   cardEntry,
   emptyStateEntry,
   skeletonEntry,
   mediaThumbEntry,
   formEntry,
   dropdownEntry,
+  radioCardsEntry,
   tabsEntry,
   stepperEntry,
   statEntry,

@@ -8,6 +8,8 @@
  * - Focus management
  */
 import React, { ReactNode } from 'react';
+import { Range } from './Range.js';
+import { TagInput } from './TagInput.js';
 interface FieldProps {
     children: ReactNode;
     error?: string;
@@ -91,6 +93,10 @@ export declare const Form: {
     Hint: typeof Hint;
     Error: typeof FieldError;
     InputGroup: typeof InputGroup;
+    /** 0.4.6 — a slider. See `Range.tsx`. */
+    Range: typeof Range;
+    /** 0.4.6 — a field of removable tags. See `TagInput.tsx`. */
+    TagInput: typeof TagInput;
 };
 export {};
 //# sourceMappingURL=Form.d.ts.map

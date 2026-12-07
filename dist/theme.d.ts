@@ -90,6 +90,16 @@ export type DeltaSlot = 'root' | 'icon';
  * before a segment's own `className`, which still wins.
  */
 export type SegmentedBarSlot = 'track' | 'segment';
+/** `Button`/`IconButton`: `pressed` is added (after the default pressed look) while `pressed` is true. */
+export type ButtonSlot = 'pressed';
+/** Inner elements of `Form.Range`. `thumb` is a real element drawn over the native (invisible) thumb. */
+export type RangeSlot = 'root' | 'labelRow' | 'label' | 'value' | 'track' | 'fill' | 'thumb';
+/** Inner elements of `Avatar`. */
+export type AvatarSlot = 'root' | 'image' | 'initials';
+/** Inner elements of `Form.TagInput`. `listbox`/`option`/`optionActive` are the suggestions panel. */
+export type TagInputSlot = 'root' | 'tag' | 'tagRemove' | 'input' | 'listbox' | 'option' | 'optionActive';
+/** Inner elements of `RadioCards`. `cardActive` is added on top of `card` for the checked one. */
+export type RadioCardsSlot = 'root' | 'card' | 'cardActive' | 'icon' | 'label' | 'description';
 /**
  * Type-only imports: erased at build time, so there is no runtime cycle even
  * though each primitive imports `useComponentTheme` from here.
@@ -97,6 +107,10 @@ export type SegmentedBarSlot = 'track' | 'segment';
 import type { ButtonProps, IconButtonProps } from './primitives/Button.js';
 import type { ModalProps } from './primitives/Overlay.js';
 import type { EmptyStateProps } from './primitives/EmptyState.js';
+import type { RangeProps } from './primitives/Range.js';
+import type { AvatarProps } from './primitives/Avatar.js';
+import type { TagInputProps } from './primitives/TagInput.js';
+import type { RadioCardsProps } from './primitives/RadioCards.js';
 /**
  * App-level motion preferences.
  *
@@ -114,8 +128,12 @@ export interface MotionPreferences {
 }
 export interface AmUiTheme {
     components?: {
-        Button?: ComponentConfig<ButtonProps>;
-        IconButton?: ComponentConfig<IconButtonProps>;
+        Button?: ComponentConfig<ButtonProps, ButtonSlot>;
+        IconButton?: ComponentConfig<IconButtonProps, ButtonSlot>;
+        Range?: ComponentConfig<RangeProps, RangeSlot>;
+        Avatar?: ComponentConfig<AvatarProps, AvatarSlot>;
+        TagInput?: ComponentConfig<TagInputProps, TagInputSlot>;
+        RadioCards?: ComponentConfig<RadioCardsProps<string>, RadioCardsSlot>;
         Badge?: ComponentConfig<Record<string, unknown>>;
         Pill?: ComponentConfig<Record<string, unknown>>;
         Card?: ComponentConfig<Record<string, unknown>>;
@@ -171,13 +189,20 @@ export declare function useComponentTheme<P extends object>(name: ComponentName,
     props: P;
     className: ClassValue;
 };
+/** A per-instance slot override: `classNames={{ panel: '…' }}`. Merged after the theme's slot. */
+export type SlotClassNames<S extends string> = Partial<Record<S, ClassValue>>;
 type SlotsOf<N extends ComponentName> = NonNullable<NonNullable<AmUiTheme['components']>[N]> extends ComponentConfig<infer _P, infer S> ? S : string;
 /**
- * The theme's slot classes for a compound component — an empty object when the
- * theme names none. Merge each one after the element's default classes and
- * before the call site's, through `withSlot` so an absent slot is a no-op.
+ * The slot classes for a compound component: the theme's, then the instance's
+ * own `classNames` prop (0.4.6) on top. Returns the shared empty object when
+ * neither names anything. Merge each one after the element's default classes
+ * and before the call site's `className`, through `withSlot` so an absent slot
+ * is a no-op.
+ *
+ * Per element: default classes → theme slot → `classNames[slot]` → `className`
+ * (the last only where the component has one for that element, i.e. its root).
  */
-export declare function useComponentSlots<N extends ComponentName>(name: N): Partial<Record<SlotsOf<N>, ClassValue>>;
+export declare function useComponentSlots<N extends ComponentName>(name: N, local?: Partial<Record<SlotsOf<N>, ClassValue>>): Partial<Record<SlotsOf<N>, ClassValue>>;
 /**
  * `base` untouched when every extra is empty, `cn(base, ...extras)` otherwise.
  *

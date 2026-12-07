@@ -1,6 +1,21 @@
 import { useState } from 'react'
-import { Dropdown, Form } from '@am/ui'
+import { AmUiProvider, Dropdown, Form, RadioCards } from '@am/ui'
+import { Building2, User, Users } from '@am/ui/icons'
 import type { DocEntry } from '../types.ts'
+
+function LiveRange(props: Partial<React.ComponentProps<typeof Form.Range>> & { initial?: number }) {
+  const { initial = 40, ...rest } = props
+  const [v, setV] = useState(initial)
+  return <div className="w-full"><Form.Range value={v} onChange={setV} label="Engagement floor" formatValue={(n) => `${n}%`} {...rest} /></div>
+}
+
+const NICHES = ['beauty', 'fashion', 'fitness', 'food', 'travel', 'tech', 'parenting', 'gaming']
+
+function LiveTags(props: Partial<React.ComponentProps<typeof Form.TagInput>> & { initial?: string[] }) {
+  const { initial = ['beauty', 'travel'], ...rest } = props
+  const [v, setV] = useState(initial)
+  return <div className="w-full"><Form.TagInput value={v} onChange={setV} aria-label="Niches" placeholder="Add a niche…" {...rest} /></div>
+}
 
 /** Dropdown and Form.Select are controlled — the docs need real state to show them working. */
 function LiveDropdown({ initial = 'b', ...rest }: { initial?: string } & Record<string, unknown>) {
@@ -196,6 +211,32 @@ export const formEntry: DocEntry = {
         { name: 'disabled', type: 'boolean', default: 'false', note: '50% opacity, pointer blocked. Use it while the change is saving.' },
       ],
     },
+    {
+      title: 'Form.Range (0.4.6)',
+      rows: [
+        { name: 'value', type: 'number', required: true, note: 'Controlled.' },
+        { name: 'onChange', type: '(value: number) => void', required: true, note: 'Receives a number, not an event.' },
+        { name: 'min / max / step', type: 'number', default: '0 / 100 / 1', note: 'Passed to the native input, so keyboard steps (arrows, Page Up/Down, Home/End) follow them.' },
+        { name: 'label', type: 'ReactNode', note: 'Visible label above the track, wired with htmlFor. Without it, pass aria-label.' },
+        { name: 'showValue', type: 'boolean', default: 'true with a label', note: 'The formatted value at the end of the label row (aria-hidden — the input announces its own value).' },
+        { name: 'formatValue', type: '(value: number) => string', note: 'Formats the visible value and becomes aria-valuetext, so “40%” is read as forty percent, not forty.' },
+        { name: 'disabled / id / name / aria-label', type: '…', note: 'Forwarded to the input.' },
+        { name: 'className / classNames', type: 'string / { root, labelRow, label, value, track, fill, thumb }', note: 'className on the root, last. Slots: components.Range.slots, then classNames.' },
+      ],
+    },
+    {
+      title: 'Form.TagInput (0.4.6)',
+      rows: [
+        { name: 'value', type: 'string[]', required: true, note: 'Controlled.' },
+        { name: 'onChange', type: '(value: string[]) => void', required: true, note: 'The next array.' },
+        { name: 'placeholder', type: 'string', note: 'Shown only while there are no tags.' },
+        { name: 'suggestions', type: 'string[]', note: 'Turns the input into a combobox with a listbox of matches (those already added are left out). ArrowUp/Down move, Enter picks, Escape closes.' },
+        { name: 'id / aria-label', type: 'string', note: 'On the text input, so <Form.Label htmlFor> names it.' },
+        { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", note: 'Min-heights match Form.TextInput (32/40/48px); the box grows as tags wrap.' },
+        { name: 'error / disabled', type: 'boolean', note: 'As TextInput: danger border; 60% opacity.' },
+        { name: 'className / classNames', type: 'string / { root, tag, tagRemove, input, listbox, option, optionActive }', note: 'className on the field box, last. Slots: components.TagInput.slots, then classNames.' },
+      ],
+    },
   ],
   notes: [
     'Form.Error and Form.Hint animate on the collapse variant — height: auto plus a fade, so a message arriving does not jump the field below it. A *changed* message re-animates too: the element is keyed on its text, so swapping the string plays an exit and an enter rather than silently substituting the words.',
@@ -204,6 +245,9 @@ export const formEntry: DocEntry = {
     'Form.Select forwards id, name, required and form to the Dropdown. id lands on the trigger, so <Form.Label htmlFor> names it; name or required adds a visually hidden native <select> that carries the value, so the surrounding form submits it and `required` gets the browser’s own validation bubble. Without either, no hidden select is rendered.',
     'Form.Checkbox takes a ReactNode label and an `indeterminate` flag. The flag is a DOM property, not an attribute, so the component sets it in an effect and reports aria-checked="mixed" while it is on. A caller-supplied id is honoured and the label follows it.',
     'Form.Switch is a <button role="switch">, not a checkbox input: it submits nothing and flips on click. Use Checkbox inside a form you submit, Switch for a setting that applies immediately (the CMS chatbot enable toggle).',
+    'Form.Range and Form.TagInput (0.4.6) are library-original, added for AM Campaigns at the product owner’s request (it uses @am/ui for everything); the CMS does not use them yet. They are new members of the frozen Form namespace — no existing member changed.',
+    'Form.Range is a real <input type="range">: the browser does the keyboard, touch and accessibility. The native track is transparent and the native thumb is invisible but keeps its 16px size, so the pointer lands on the drawn thumb. Position comes from two inline custom properties, --am-range-frac (0–1) and --am-range-pct, read by literal classes — Tailwind cannot emit a class for a runtime number (§C.3). Nothing animates; the thumb follows the pointer.',
+    'Form.TagInput: Enter or comma adds, pasting “a, b, c” adds three, Backspace in an empty input removes the last tag, and leaving the field adds whatever is still typed. Duplicates are ignored case-insensitively. The suggestions panel needs the tier-2 --shadow-raised token, like Popover.',
     'Form.Label uses font-display. If an app has not mapped --font-display the utility is simply never emitted and labels fall back to the body font — no error, just a quiet difference.',
   ],
   states: [
@@ -315,6 +359,52 @@ export const formEntry: DocEntry = {
       ],
     },
     {
+      title: 'Range',
+      note: 'Drag, or tab in and use the arrow keys. The value on the right is the formatted one.',
+      cols: 2,
+      items: [
+        { label: 'with label + formatValue', node: <LiveRange /> },
+        { label: 'step=10', node: <LiveRange step={10} initial={30} /> },
+        { label: 'at min', node: <LiveRange initial={0} /> },
+        { label: 'at max', node: <LiveRange initial={100} /> },
+        { label: 'no label (aria-label)', node: <LiveRange label={undefined} aria-label="Volume" /> },
+        { label: 'disabled', node: <LiveRange disabled /> },
+        {
+          label: 'theme slots',
+          note: "track: 'h-2 bg-surface-2', fill: 'bg-ok', thumb: 'border-ok'",
+          node: (
+            <AmUiProvider theme={{ components: { Range: { slots: { track: 'h-2 bg-surface-2', fill: 'bg-ok', thumb: 'border-ok' } } } }}>
+              <LiveRange />
+            </AmUiProvider>
+          ),
+        },
+        { label: 'classNames (one instance)', note: "classNames={{ thumb: 'h-5 w-5 …' }}", node: <LiveRange classNames={{ fill: 'bg-ink', thumb: 'border-ink' }} /> },
+      ],
+    },
+    {
+      title: 'TagInput',
+      note: 'Type and press Enter or comma; Backspace in the empty input removes the last tag.',
+      cols: 2,
+      items: [
+        { label: 'with tags', node: <LiveTags /> },
+        { label: 'empty, placeholder', node: <LiveTags initial={[]} /> },
+        { label: 'suggestions', note: 'Type “f”, then ArrowDown and Enter.', node: <LiveTags initial={[]} suggestions={NICHES} /> },
+        { label: 'overflowing — wraps', node: <LiveTags initial={['beauty', 'travel', 'fitness', 'food', 'parenting', 'a-very-long-niche-name']} /> },
+        { label: 'size="sm"', node: <LiveTags size="sm" /> },
+        { label: 'error', node: <LiveTags error /> },
+        { label: 'disabled', node: <LiveTags disabled /> },
+        {
+          label: 'theme slots',
+          note: "tag: 'rounded-full bg-accent-soft text-accent-text border-transparent'",
+          node: (
+            <AmUiProvider theme={{ components: { TagInput: { slots: { tag: 'rounded-full bg-accent-soft text-accent-text border-transparent' } } } }}>
+              <LiveTags />
+            </AmUiProvider>
+          ),
+        },
+      ],
+    },
+    {
       title: 'A whole field, composed',
       cols: 1,
       items: [
@@ -411,4 +501,75 @@ function LongDropdown() {
       ))}
     </Dropdown>
   )
+}
+
+const PLAN_OPTIONS = [
+  { value: 'creator', label: 'Independent creator', description: 'A workspace of one. List yourself and take briefs directly.', icon: <User size={18} /> },
+  { value: 'talent', label: 'Talent agency', description: 'Represent a roster of creators and report on their work.', icon: <Users size={18} /> },
+  { value: 'agency', label: 'Marketing agency', description: 'Brief creators and review content with your clients.', icon: <Building2 size={18} /> },
+]
+
+function LiveRadioCards(props: Partial<React.ComponentProps<typeof RadioCards>> & { initial?: string }) {
+  const { initial = 'talent', ...rest } = props
+  const [v, setV] = useState<string | undefined>(initial)
+  return <div className="w-full"><RadioCards options={PLAN_OPTIONS} value={v} onChange={setV} aria-label="Account type" columns={3} {...rest} /></div>
+}
+
+export const radioCardsEntry: DocEntry = {
+  id: 'radio-cards',
+  name: 'RadioCards',
+  group: 'Forms',
+  origin: 'library',
+  covers: ['RadioCards'],
+  imports: "import { RadioCards } from '@am/ui'",
+  summary:
+    'Pick exactly one of a few options, each a card with room for a sentence of description. Reach for it over SegmentedControl when each option needs explaining, and over Form.Radio when the choice is the main thing on the screen — a plan, an account type, a workflow.',
+  props: [
+    {
+      rows: [
+        { name: 'options', type: '{ value, label, description?, icon?, disabled? }[]', required: true, note: 'value is what onChange reports. icon sits top-left and takes the accent colour when checked.' },
+        { name: 'value', type: 'string | undefined', required: true, note: 'Controlled. undefined = nothing chosen yet; the first enabled card is then the tab stop.' },
+        { name: 'onChange', type: '(value) => void', required: true, note: 'Typed to the union of your values.' },
+        { name: 'columns', type: '1 | 2 | 3 | 4', default: '2', note: 'Cards per row from sm up; always one column on a phone. 4 steps through 2 at sm.' },
+        { name: 'aria-label / aria-labelledby', type: 'string', note: 'Names the radiogroup. Set one of them.' },
+        { name: 'disabled', type: 'boolean', default: 'false', note: 'Disables every card. Per-card disabled lives on the option.' },
+        { name: 'className / classNames', type: 'string / { root, card, cardActive, icon, label, description }', note: 'className on the grid, last. Slots: components.RadioCards.slots, then classNames. cardActive is added on top of card for the checked one.' },
+      ],
+    },
+  ],
+  notes: [
+    'Library-original (0.4.6), added for AM Campaigns at the product owner’s request (it uses @am/ui for everything); the CMS does not use it yet — see CLAUDE.md, Known gaps.',
+    'A real radiogroup: role="radiogroup" with role="radio" cards and aria-checked. Roving tabindex — Tab enters on the checked card, arrow keys move *and* select (native radio behaviour), Home/End jump, disabled cards are skipped, and the ends wrap.',
+    'The cards use --am-radius-card (falling back to --radius-card, then 12px), like Card.',
+  ],
+  states: [
+    {
+      title: 'States',
+      cols: 1,
+      items: [
+        { label: 'one checked', wide: true, node: <LiveRadioCards /> },
+        { label: 'nothing chosen yet', wide: true, node: <LiveRadioCards initial={undefined} /> },
+        { label: 'one card disabled', wide: true, node: <LiveRadioCards options={[...PLAN_OPTIONS.slice(0, 2), { ...PLAN_OPTIONS[2], disabled: true }]} /> },
+        { label: 'whole group disabled', wide: true, node: <LiveRadioCards disabled /> },
+        { label: 'columns={1}, no icons or descriptions', wide: true, node: <LiveRadioCards columns={1} options={PLAN_OPTIONS.map(({ value, label }) => ({ value, label }))} /> },
+        { label: 'overflowing description', wide: true, node: <LiveRadioCards columns={2} options={[PLAN_OPTIONS[0], { ...PLAN_OPTIONS[1], description: 'A much longer description that wraps over several lines to show the card grows with its content and the icon stays pinned to the top rather than centring itself.' }]} initial="creator" /> },
+      ],
+    },
+    {
+      title: 'Slots',
+      cols: 1,
+      items: [
+        {
+          label: 'theme slots',
+          note: "card: 'rounded-[20px]', cardActive: 'border-ink bg-surface-2'",
+          wide: true,
+          node: (
+            <AmUiProvider theme={{ components: { RadioCards: { slots: { card: 'rounded-[20px]', cardActive: 'border-ink bg-surface-2', label: 'text-[15px] font-semibold' } } } }}>
+              <LiveRadioCards />
+            </AmUiProvider>
+          ),
+        },
+      ],
+    },
+  ],
 }

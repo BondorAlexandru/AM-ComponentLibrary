@@ -273,7 +273,7 @@ _Backed by: all three._
 
 Both are required. Neither fails loudly.
 
-1. **Install** — `"@am/ui": "github:BondorAlexandru/AM-ComponentLibrary#v0.4.5"`.
+1. **Install** — `"@am/ui": "github:BondorAlexandru/AM-ComponentLibrary#v0.4.6"`.
 2. **Point Tailwind at the package**, or every class string is purged and the
    components render unstyled:
    ```css
@@ -310,7 +310,7 @@ What it is for, beyond a component list:
 
 ## Known gaps (review-time awareness, not yet rules)
 
-- **Only Button, IconButton, Modal and EmptyState read `useComponentTheme` so far.** The other
+- **Only Button, IconButton, Modal, EmptyState and the v0.4.6 additions read `useComponentTheme` so far.** The other
   primitives honour tokens and `className` but ignore `theme.components`'
   `defaultProps`/`className`. Wiring the rest is mechanical; until then the theme
   layer is partial. Since v0.4.4 the compound components (Modal, Drawer, Tabs,
@@ -319,6 +319,15 @@ What it is for, beyond a component list:
   through `useComponentSlots` — default classes → slot → call site, and an unset
   slot returns the original string untouched (`withSlot`), so the CMS's markup
   does not move. Menu and ConfirmDialog take no slots.
+- **Five components exist for one app (C.9 waived by the product owner).**
+  `Avatar`, `RadioCards`, `Form.Range`, `Form.TagInput` and `Button`/`IconButton`'s
+  `pressed` (v0.4.6) were added because AM Campaigns (Flute) uses `@am/ui` for
+  everything — the product owner's explicit call. The CMS does not use them
+  yet. They are library-original (no CMS class strings to freeze) and additive.
+- **Per-instance slots.** Since v0.4.6 every slotted component also takes a
+  `classNames` prop with the same slot names: default → theme slot →
+  `classNames[slot]` → `className`. `useComponentSlots(name, classNames)` does
+  the merge and still returns the shared empty object when both are unset.
 - **Not every literal is a token.** One-off type sizes (a chip label, the KPI
   figure, the gauge number) and the shadow/scrim colours are still hardcoded.
   The theme `className` covers them; tokens would be cleaner.

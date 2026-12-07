@@ -11,7 +11,7 @@
 
 import type { ReactNode } from 'react'
 import { cn } from '../lib/cn.js'
-import { useComponentSlots, useComponentTheme, withSlot } from '../theme.js'
+import { useComponentSlots, useComponentTheme, withSlot, type EmptyStateSlot, type SlotClassNames } from '../theme.js'
 
 export interface EmptyStateProps {
   title: string
@@ -22,6 +22,8 @@ export interface EmptyStateProps {
   size?: 'sm' | 'md' | 'lg'
   /** Draw the surface card around the state. `false` for nesting inside a panel. */
   chrome?: boolean
+  /** Per-instance slot classes, after the theme's slots and before `className`. */
+  classNames?: SlotClassNames<EmptyStateSlot>
 }
 
 export function EmptyState(inProps: EmptyStateProps) {
@@ -37,8 +39,9 @@ export function EmptyState(inProps: EmptyStateProps) {
     className = '',
     size = 'md',
     chrome = true,
+    classNames,
   } = props
-  const slots = useComponentSlots('EmptyState')
+  const slots = useComponentSlots('EmptyState', classNames)
   const sizeClasses = {
     sm: 'py-8',
     md: 'py-12',

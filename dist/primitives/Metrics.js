@@ -16,7 +16,7 @@ import { formatNumber } from '../lib/format.js';
 import { ArrowDownRight, ArrowUpRight, Minus } from '../icons/index.js';
 import { DURATION, EASE, STAGGER, tween } from '../motion/tokens.js';
 import { AnimatedNumber, useMotionEnabled } from '../motion/components.js';
-import { useComponentSlots, withSlot } from '../theme.js';
+import { useComponentSlots, withSlot, } from '../theme.js';
 /**
  * Count a figure up only when it is a whole number.
  *
@@ -45,12 +45,12 @@ function Figure({ value }) {
         // than "shows zero forever".
         countOnView: false }));
 }
-export function Delta({ value }) {
+export function Delta({ value, classNames, }) {
     const up = value > 0;
     const flat = value === 0;
     const Icon = flat ? Minus : up ? ArrowUpRight : ArrowDownRight;
     const color = flat ? "text-ink-3" : up ? "text-ok" : "text-danger-accent";
-    const slots = useComponentSlots('Delta');
+    const slots = useComponentSlots('Delta', classNames);
     return (_jsxs("span", { className: withSlot(`inline-flex items-center gap-0.5 text-xs font-medium ${color}`, slots.root), children: [_jsx(Icon, { className: withSlot("w-3.5 h-3.5", slots.icon) }), Math.abs(value), "%"] }));
 }
 export function KpiCard({ label, value, delta, hint, }) {
@@ -63,14 +63,14 @@ export function KpiCard({ label, value, delta, hint, }) {
  *
  * Values are `tabular-nums` so a column of them does not shimmy as it updates.
  */
-export function Stat({ label, value, hint, delta, size = 'md', className, }) {
+export function Stat({ label, value, hint, delta, size = 'md', className, classNames, }) {
     const valueSize = {
         sm: 'text-[15px] tracking-[-0.01em]',
         md: 'text-[17px] tracking-[-0.02em]',
         lg: 'text-[22px] tracking-[-0.02em]',
         xl: 'text-[28px] tracking-[-0.03em]',
     }[size];
-    const slots = useComponentSlots('Stat');
+    const slots = useComponentSlots('Stat', classNames);
     return (_jsxs("div", { className: cn('min-w-0', slots.root, className), children: [_jsx("p", { className: withSlot('text-ink-3 truncate text-[11px]', slots.label), children: label }), _jsx("p", { className: cn('text-ink mt-0.5 leading-none font-bold tabular-nums', valueSize, slots.value), children: _jsx(Figure, { value: value }) }), (hint || delta !== undefined) && (_jsxs("div", { className: withSlot('mt-1 flex items-center gap-1.5', slots.meta), children: [delta !== undefined && _jsx(Delta, { value: delta }), hint && _jsx("span", { className: withSlot('text-ink-3 text-[10.5px]', slots.hint), children: hint })] }))] }));
 }
 /** Horizontal "bar list" — a labelled ranking with proportional fill bars. */
@@ -120,11 +120,11 @@ const BAR_HEIGHT = { sm: 'h-1.5', md: 'h-2', lg: 'h-3' };
  * The width has to stay an inline style: Tailwind cannot emit a class for a
  * runtime percentage (see §C.3), so `w-[${pct}%]` would silently produce nothing.
  */
-export function ProgressBar({ value, max = 100, tone = 'accent', size = 'md', label, showValue = false, className, }) {
+export function ProgressBar({ value, max = 100, tone = 'accent', size = 'md', label, showValue = false, className, classNames, }) {
     const pct = max <= 0 ? 0 : Math.min(100, Math.max(0, (value / max) * 100));
     const fill = { accent: 'bg-accent', ok: 'bg-ok', warn: 'bg-warn', danger: 'bg-danger-accent' }[tone];
     const enabled = useMotionEnabled();
-    const slots = useComponentSlots('ProgressBar');
+    const slots = useComponentSlots('ProgressBar', classNames);
     return (_jsxs("div", { className: cn('min-w-0', slots.root, className), children: [(label || showValue) && (_jsxs("div", { className: withSlot('mb-1.5 flex items-baseline justify-between gap-3', slots.labelRow), children: [label && _jsx("span", { className: withSlot('text-ink-2 truncate text-[12px]', slots.label), children: label }), showValue && _jsxs("span", { className: withSlot('text-ink-3 shrink-0 text-[11.5px] tabular-nums', slots.value), children: [Math.round(pct), "%"] })] })), _jsx("div", { role: "progressbar", "aria-valuenow": Math.round(pct), "aria-valuemin": 0, "aria-valuemax": 100, className: cn('bg-input w-full overflow-hidden rounded-pill', BAR_HEIGHT[size], slots.track), children: _jsx(motion.div, { className: cn('h-full rounded-pill', fill, slots.fill), initial: enabled ? { width: 0 } : false, animate: { width: `${pct}%` }, transition: tween('slow') }) })] }));
 }
 /**
@@ -135,9 +135,9 @@ export function ProgressBar({ value, max = 100, tone = 'accent', size = 'md', la
  * Segments carry their own colour class rather than a variant, for the same
  * reason `Pill` does — a domain set has more states than a union should hold.
  */
-export function SegmentedBar({ segments, size = 'md', className, }) {
+export function SegmentedBar({ segments, size = 'md', className, classNames, }) {
     const total = segments.reduce((sum, s) => sum + Math.max(0, s.value), 0);
-    const slots = useComponentSlots('SegmentedBar');
+    const slots = useComponentSlots('SegmentedBar', classNames);
     return (_jsx("div", { className: cn('bg-input flex w-full gap-0.5 overflow-hidden rounded-pill', BAR_HEIGHT[size], slots.track, className), children: total === 0
             ? null
             : segments.map((s) => s.value <= 0 ? null : (_jsx("button", { type: "button", title: s.label, "aria-label": s.label, disabled: !s.onClick, onClick: s.onClick, style: { width: `${(s.value / total) * 100}%` }, className: cn('rounded-pill transition-opacity', s.onClick && 'hover:opacity-70', !s.onClick && 'cursor-default', s.muted && 'opacity-25', 

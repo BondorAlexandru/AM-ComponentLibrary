@@ -33,7 +33,7 @@ import { fade, popCentered, slideFrom } from '../motion/variants.js'
 import { useVariants } from '../motion/components.js'
 import { IconButton } from './Button.js'
 import { X } from '../icons/index.js'
-import { useComponentSlots, useComponentTheme, withSlot } from '../theme.js'
+import { useComponentSlots, useComponentTheme, withSlot, type DrawerSlot, type ModalSlot, type SlotClassNames } from '../theme.js'
 
 /** Built once at module scope — `slideFrom` allocates a fresh object per call. */
 const slideFromRight = slideFrom('right')
@@ -73,6 +73,7 @@ export function Drawer({
   label,
   className,
   dismissible = true,
+  classNames,
 }: {
   open: boolean
   onClose: () => void
@@ -86,9 +87,11 @@ export function Drawer({
    * through your own controls. Use it while something is saving or uploading.
    */
   dismissible?: boolean
+  /** Per-instance slot classes, after the theme's slots and before `className`. */
+  classNames?: SlotClassNames<DrawerSlot>
 }) {
   const ref = useOverlayBehaviour(open, onClose, dismissible)
-  const slots = useComponentSlots('Drawer')
+  const slots = useComponentSlots('Drawer', classNames)
   const scrim = useVariants(fade)
   const panel = useVariants(slideFromRight)
   // The portal used to be guarded by `if (!open) return null`, which also
@@ -159,6 +162,8 @@ export interface ModalProps {
    * `components.Modal.defaultProps.closeIcon`.
    */
   closeIcon?: ReactNode
+  /** Per-instance slot classes, after the theme's slots and before `className`. */
+  classNames?: SlotClassNames<ModalSlot>
 }
 
 export function Modal(inProps: ModalProps) {
@@ -176,8 +181,9 @@ export function Modal(inProps: ModalProps) {
     className,
     dismissible = true,
     closeIcon,
+    classNames,
   } = props
-  const slots = useComponentSlots('Modal')
+  const slots = useComponentSlots('Modal', classNames)
   const ref = useOverlayBehaviour(open, onClose, dismissible)
   const scrim = useVariants(fade)
   const panel = useVariants(popCentered)

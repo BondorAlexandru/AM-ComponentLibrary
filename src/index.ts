@@ -33,6 +33,11 @@ export {
   type SegmentedControlSlot,
   type PopoverSlot,
   type DropdownSlot,
+  type EmptyStateSlot,
+  type ProgressBarSlot,
+  type StatSlot,
+  type DeltaSlot,
+  type SegmentedBarSlot,
 } from './theme.js'
 
 // The `asChild` implementation, exported so an app can build its own polymorphic

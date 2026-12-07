@@ -11,7 +11,7 @@
 export { cn, type ClassValue } from './lib/cn.js';
 export { formatNumber, formatBytes } from './lib/format.js';
 export { useDialogA11y } from './lib/useDialogA11y.js';
-export { AmUiProvider, DefaultSpinner, Spinner, useAmUi, useComponentTheme, useComponentSlots, type AmUiContextValue, type AmUiTheme, type ComponentConfig, type ComponentName, type MotionPreferences, type SpinnerProps, type ModalSlot, type DrawerSlot, type TabsSlot, type SegmentedControlSlot, type PopoverSlot, type DropdownSlot, } from './theme.js';
+export { AmUiProvider, DefaultSpinner, Spinner, useAmUi, useComponentTheme, useComponentSlots, type AmUiContextValue, type AmUiTheme, type ComponentConfig, type ComponentName, type MotionPreferences, type SpinnerProps, type ModalSlot, type DrawerSlot, type TabsSlot, type SegmentedControlSlot, type PopoverSlot, type DropdownSlot, type EmptyStateSlot, type ProgressBarSlot, type StatSlot, type DeltaSlot, type SegmentedBarSlot, } from './theme.js';
 export { Slot } from './lib/Slot.js';
 export { EASE, EASE_IN_OUT, DURATION, SPRING, STAGGER, VIEWPORT, tween, fade, rise, pop, popCentered, slideFrom, staggerList, riseItem, collapse, AmUiMotionConfig, Reveal, Collapse, Stagger, StaggerItem, AnimatedNumber, useMotionEnabled, useVariants, instantVariants, type DurationName, type SpringName, type RevealProps, type CollapseProps, type StaggerProps, type AnimatedNumberProps, } from './motion/index.js';
 export { H, R, T, GEOMETRY_TOKENS } from './tokens/geometry.js';

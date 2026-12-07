@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import {
+  AmUiProvider,
   BarList,
   Card,
   Delta,
@@ -181,6 +182,15 @@ export const statEntry: DocEntry = {
         { name: 'value', type: 'number', required: true, note: 'A percentage. Sign picks the arrow and the colour; the label always shows the absolute value, because the arrow already carries the direction.' },
       ],
     },
+    {
+      title: 'Theme slots — components.Stat.slots / components.Delta.slots',
+      rows: [
+        { name: 'Stat: root', type: 'ClassValue', note: 'The tile. Before the call-site className.' },
+        { name: 'Stat: label / value', type: 'ClassValue', note: 'The caption and the figure. value merges after the size’s type classes, so it can change them.' },
+        { name: 'Stat: meta / hint', type: 'ClassValue', note: 'The row holding the delta and the hint, and the hint text itself.' },
+        { name: 'Delta: root / icon', type: 'ClassValue', note: 'The chip and its arrow. Applies wherever Delta renders — inside Stat and KpiCard too. The tone colour stays the default; a slot colour would override it for every sign.' },
+      ],
+    },
   ],
   notes: [
     'Whole-number values count up. A fraction does not: AnimatedNumber interpolates and rounds, so 12.5 would land on "13" — a figure that changes because you animated it is worse than one that does not animate at all. Strings pass through untouched, which is why "128.4k" and "£4,120" sit still.',
@@ -189,8 +199,32 @@ export const statEntry: DocEntry = {
     'AM Campaigns had written this tile four times — PerformancePanel’s Metric, CreatorDrawer’s Stat, and two different Kpi components — differing only in font size. `Stat`’s size prop is that difference, made explicit.',
     'Delta treats down as danger and up as ok. That is wrong for a metric where down is good (cost, bounce rate, time-to-publish) — invert the number at the call site rather than reading the colour as neutral.',
     'KpiCard uses `font-display`, so an app that has not mapped that token gets the body font. Nothing breaks; the eyebrow just looks less distinct.',
+    'Stat’s value has no leading-none in the DOM, although the source writes it: tailwind-merge drops it in favour of the later text-[…] size. That is how it has always shipped; the slot tests pin it as shipped.',
+    'KpiCard takes no slots (it is CMS-canonical and composes Card); Delta inside it does pick up Delta slots.',
   ],
   states: [
+    {
+      title: 'Theme slots',
+      cols: 2,
+      items: [
+        { label: 'no theme', node: <Stat label="Pieces live" value="128" hint="this month" delta={12} size="lg" /> },
+        {
+          label: 'Stat + Delta slots',
+          node: (
+            <AmUiProvider
+              theme={{
+                components: {
+                  Stat: { slots: { label: 'uppercase tracking-[0.08em] text-[10.5px]', value: 'font-semibold', meta: 'mt-2' } },
+                  Delta: { slots: { root: 'rounded-pill bg-input px-1.5 py-0.5' } },
+                },
+              }}
+            >
+              <Stat label="Pieces live" value="128" hint="this month" delta={12} size="lg" />
+            </AmUiProvider>
+          ),
+        },
+      ],
+    },
     {
       title: 'Stat — sizes',
       cols: 4,
@@ -307,6 +341,16 @@ export const barsEntry: DocEntry = {
         { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", note: 'Same track heights as ProgressBar.' },
       ],
     },
+    {
+      title: 'Theme slots — components.ProgressBar.slots / components.SegmentedBar.slots',
+      rows: [
+        { name: 'ProgressBar: root', type: 'ClassValue', note: 'The wrapper. Before the call-site className.' },
+        { name: 'ProgressBar: labelRow / label / value', type: 'ClassValue', note: 'The caption row, its label, and the percentage on the right.' },
+        { name: 'ProgressBar: track / fill', type: 'ClassValue', note: 'The rail and the moving bar. fill merges after the tone colour, so a slot colour replaces every tone.' },
+        { name: 'SegmentedBar: track', type: 'ClassValue', note: 'The rail. Before the call-site className.' },
+        { name: 'SegmentedBar: segment', type: 'ClassValue', note: 'Every slice. After the default bg-accent, before the segment’s own className — so per-segment colours still win.' },
+      ],
+    },
   ],
   notes: [
     'The ProgressBar fill animates its width from 0 on mount, and from its old value to its new one on every change, at the slow duration. Width rather than scaleX here — unlike BarList — because a scaled fill would squash its own pill radius on the way out.',
@@ -316,6 +360,31 @@ export const barsEntry: DocEntry = {
     'Zero-value segments are skipped entirely rather than rendered at 0% width, which would otherwise show as a hairline sliver.',
   ],
   states: [
+    {
+      title: 'Theme slots',
+      cols: 2,
+      items: [
+        { label: 'no theme', node: <div className="w-full"><ProgressBar value={62} label="Storage used" showValue /><div className="mt-3"><SegmentedBar segments={[{ key: 'a', value: 3, className: 'bg-ok', label: 'Three' }, { key: 'b', value: 2, label: 'Two' }]} /></div></div> },
+        {
+          label: 'track/fill/segment slots',
+          node: (
+            <div className="w-full">
+              <AmUiProvider
+                theme={{
+                  components: {
+                    ProgressBar: { slots: { track: 'h-3 border border-hairline', label: 'font-medium text-ink' } },
+                    SegmentedBar: { slots: { track: 'h-3 gap-1', segment: 'bg-ink-3' } },
+                  },
+                }}
+              >
+                <ProgressBar value={62} label="Storage used" showValue />
+                <div className="mt-3"><SegmentedBar segments={[{ key: 'a', value: 3, className: 'bg-ok', label: 'Three' }, { key: 'b', value: 2, label: 'Two' }]} /></div>
+              </AmUiProvider>
+            </div>
+          ),
+        },
+      ],
+    },
     {
       title: 'ProgressBar — animating to a new value',
       note: 'Change the value repeatedly. The fill travels from where it was, so a bar that updates on a poll reads as a measurement moving rather than a bar being repainted.',

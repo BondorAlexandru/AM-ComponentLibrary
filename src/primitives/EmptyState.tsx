@@ -11,8 +11,9 @@
 
 import type { ReactNode } from 'react'
 import { cn } from '../lib/cn.js'
+import { useComponentSlots, useComponentTheme, withSlot } from '../theme.js'
 
-interface EmptyStateProps {
+export interface EmptyStateProps {
   title: string
   description?: string
   icon?: ReactNode
@@ -23,15 +24,21 @@ interface EmptyStateProps {
   chrome?: boolean
 }
 
-export function EmptyState({
-  title,
-  description,
-  icon,
-  action,
-  className = '',
-  size = 'md',
-  chrome = true,
-}: EmptyStateProps) {
+export function EmptyState(inProps: EmptyStateProps) {
+  // Routed through the theme (0.4.5) so an app can set `chrome`/`size` once, and
+  // read slots for the inner elements. With no theme both are no-ops and the
+  // markup is the CMS's, byte for byte.
+  const { props, className: themeClassName } = useComponentTheme('EmptyState', inProps)
+  const {
+    title,
+    description,
+    icon,
+    action,
+    className = '',
+    size = 'md',
+    chrome = true,
+  } = props
+  const slots = useComponentSlots('EmptyState')
   const sizeClasses = {
     sm: 'py-8',
     md: 'py-12',
@@ -51,26 +58,29 @@ export function EmptyState({
       className={cn(`
         flex flex-col items-center justify-center
         text-center ${sizeClasses[size]}
-        ${chromeClasses}`, className)}
+        ${chromeClasses}`, themeClassName, slots.root, chrome && slots.chrome, className)}
     >
       {icon && (
         <div
-          className={`
+          className={withSlot(
+            `
             ${iconSizes[size]}
             mb-4 text-ink-3
-          `}
+          `,
+            slots.icon,
+          )}
         >
           {icon}
         </div>
       )}
 
-      <h3 className="text-lg font-semibold tracking-tight text-ink mb-2">{title}</h3>
+      <h3 className={withSlot('text-lg font-semibold tracking-tight text-ink mb-2', slots.title)}>{title}</h3>
 
       {description && (
-        <p className="text-sm text-ink-2 mb-4 max-w-md">{description}</p>
+        <p className={withSlot('text-sm text-ink-2 mb-4 max-w-md', slots.description)}>{description}</p>
       )}
 
-      {action && <div className="mt-2">{action}</div>}
+      {action && <div className={withSlot('mt-2', slots.action)}>{action}</div>}
     </div>
   )
 }

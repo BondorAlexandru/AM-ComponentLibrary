@@ -18,6 +18,7 @@ import { formatNumber } from '../lib/format.js'
 import { ArrowDownRight, ArrowUpRight, Minus } from '../icons/index.js'
 import { DURATION, EASE, STAGGER, tween } from '../motion/tokens.js'
 import { AnimatedNumber, useMotionEnabled } from '../motion/components.js'
+import { useComponentSlots, withSlot } from '../theme.js'
 
 /**
  * Count a figure up only when it is a whole number.
@@ -61,9 +62,10 @@ export function Delta({ value }: { value: number }) {
   const flat = value === 0
   const Icon = flat ? Minus : up ? ArrowUpRight : ArrowDownRight
   const color = flat ? "text-ink-3" : up ? "text-ok" : "text-danger-accent"
+  const slots = useComponentSlots('Delta')
   return (
-    <span className={`inline-flex items-center gap-0.5 text-xs font-medium ${color}`}>
-      <Icon className="w-3.5 h-3.5" />
+    <span className={withSlot(`inline-flex items-center gap-0.5 text-xs font-medium ${color}`, slots.root)}>
+      <Icon className={withSlot("w-3.5 h-3.5", slots.icon)} />
       {Math.abs(value)}%
     </span>
   )
@@ -122,16 +124,17 @@ export function Stat({
     lg: 'text-[22px] tracking-[-0.02em]',
     xl: 'text-[28px] tracking-[-0.03em]',
   }[size]
+  const slots = useComponentSlots('Stat')
   return (
-    <div className={cn('min-w-0', className)}>
-      <p className="text-ink-3 truncate text-[11px]">{label}</p>
-      <p className={cn('text-ink mt-0.5 leading-none font-bold tabular-nums', valueSize)}>
+    <div className={cn('min-w-0', slots.root, className)}>
+      <p className={withSlot('text-ink-3 truncate text-[11px]', slots.label)}>{label}</p>
+      <p className={cn('text-ink mt-0.5 leading-none font-bold tabular-nums', valueSize, slots.value)}>
         <Figure value={value} />
       </p>
       {(hint || delta !== undefined) && (
-        <div className="mt-1 flex items-center gap-1.5">
+        <div className={withSlot('mt-1 flex items-center gap-1.5', slots.meta)}>
           {delta !== undefined && <Delta value={delta} />}
-          {hint && <span className="text-ink-3 text-[10.5px]">{hint}</span>}
+          {hint && <span className={withSlot('text-ink-3 text-[10.5px]', slots.hint)}>{hint}</span>}
         </div>
       )}
     </div>
@@ -332,12 +335,13 @@ export function ProgressBar({
   const pct = max <= 0 ? 0 : Math.min(100, Math.max(0, (value / max) * 100))
   const fill = { accent: 'bg-accent', ok: 'bg-ok', warn: 'bg-warn', danger: 'bg-danger-accent' }[tone]
   const enabled = useMotionEnabled()
+  const slots = useComponentSlots('ProgressBar')
   return (
-    <div className={cn('min-w-0', className)}>
+    <div className={cn('min-w-0', slots.root, className)}>
       {(label || showValue) && (
-        <div className="mb-1.5 flex items-baseline justify-between gap-3">
-          {label && <span className="text-ink-2 truncate text-[12px]">{label}</span>}
-          {showValue && <span className="text-ink-3 shrink-0 text-[11.5px] tabular-nums">{Math.round(pct)}%</span>}
+        <div className={withSlot('mb-1.5 flex items-baseline justify-between gap-3', slots.labelRow)}>
+          {label && <span className={withSlot('text-ink-2 truncate text-[12px]', slots.label)}>{label}</span>}
+          {showValue && <span className={withSlot('text-ink-3 shrink-0 text-[11.5px] tabular-nums', slots.value)}>{Math.round(pct)}%</span>}
         </div>
       )}
       <div
@@ -345,13 +349,13 @@ export function ProgressBar({
         aria-valuenow={Math.round(pct)}
         aria-valuemin={0}
         aria-valuemax={100}
-        className={cn('bg-input w-full overflow-hidden rounded-pill', BAR_HEIGHT[size])}
+        className={cn('bg-input w-full overflow-hidden rounded-pill', BAR_HEIGHT[size], slots.track)}
       >
         {/* Width rather than `scaleX` here, unlike `BarList`: nothing reads this
             element's inline width, and a scaled fill would squash its own pill
             radius on the way out. */}
         <motion.div
-          className={cn('h-full rounded-pill', fill)}
+          className={cn('h-full rounded-pill', fill, slots.fill)}
           initial={enabled ? { width: 0 } : false}
           animate={{ width: `${pct}%` }}
           transition={tween('slow')}
@@ -390,8 +394,9 @@ export function SegmentedBar({
   className?: string
 }) {
   const total = segments.reduce((sum, s) => sum + Math.max(0, s.value), 0)
+  const slots = useComponentSlots('SegmentedBar')
   return (
-    <div className={cn('bg-input flex w-full gap-0.5 overflow-hidden rounded-pill', BAR_HEIGHT[size], className)}>
+    <div className={cn('bg-input flex w-full gap-0.5 overflow-hidden rounded-pill', BAR_HEIGHT[size], slots.track, className)}>
       {total === 0
         ? null
         : segments.map((s) =>
@@ -409,7 +414,10 @@ export function SegmentedBar({
                   s.onClick && 'hover:opacity-70',
                   !s.onClick && 'cursor-default',
                   s.muted && 'opacity-25',
-                  s.className ?? 'bg-accent',
+                  // Default fill → theme slot → the segment's own class.
+                  s.className == null ? 'bg-accent' : undefined,
+                  slots.segment,
+                  s.className,
                 )}
               />
             ),

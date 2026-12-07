@@ -1,4 +1,5 @@
 import {
+  AmUiProvider,
   Button,
   Card,
   EmptyDocumentsIcon,
@@ -139,12 +140,22 @@ export const emptyStateEntry: DocEntry = {
         { name: 'icon', type: 'ReactNode', note: 'Sized by the size prop (48/64/80px box). The bundled Empty*Icons are drawn for that box.' },
         { name: 'action', type: 'ReactNode', note: 'The way out. Almost always a Button.' },
         { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", note: 'Vertical padding and icon box: py-8/12/16.' },
-        { name: 'chrome', type: 'boolean', default: 'true', note: 'The surface card around it. Set false when nesting inside a panel that already has a border — otherwise you get two.' },
+        { name: 'chrome', type: 'boolean', default: 'true', note: 'The surface card around it. Set false when nesting inside a panel that already has a border — otherwise you get two. Settable app-wide with theme.components.EmptyState.defaultProps.chrome (0.4.5); the call site still wins.' },
+      ],
+    },
+    {
+      title: 'Theme slots — theme.components.EmptyState.slots',
+      rows: [
+        { name: 'root', type: 'ClassValue', note: 'The outer element, always. After the default and theme className, before the call-site className.' },
+        { name: 'chrome', type: 'ClassValue', note: 'Added to the root only while the surface card is drawn — so a card restyle does not leak onto chrome={false} instances.' },
+        { name: 'icon', type: 'ClassValue', note: 'The sized icon wrapper. Same markup at every size, so one slot covers sm/md/lg; its w-/h- replace the size’s via tailwind-merge (e.g. a 56px filled circle: w-14 h-14 rounded-full bg-accent-soft).' },
+        { name: 'title / description / action', type: 'ClassValue', note: 'The h3, the p under it, and the wrapper around the action.' },
       ],
     },
   ],
   notes: [
     'chrome is the only prop added on top of the CMS original, and it defaults to true so the CMS is unchanged. AM Campaigns passes false because its empty states live inside board columns and drawers.',
+    'Since 0.4.5 EmptyState reads the theme (defaultProps, className and slots). With no theme it renders the CMS markup byte for byte — pinned by theme-slots-data.test.tsx.',
   ],
   states: [
     {
@@ -172,6 +183,36 @@ export const emptyStateEntry: DocEntry = {
         { label: 'title only', wide: true, node: <div className="w-full"><EmptyState size="sm" title="Nothing to show" /></div> },
         { label: 'title + description', wide: true, node: <div className="w-full"><EmptyState size="sm" title="No results" description="Try a different search term, or clear your filters." /></div> },
         { label: 'no icon, with action', wide: true, node: <div className="w-full"><EmptyState size="sm" title="No team members" description="Invite someone to collaborate." action={<Button size="sm">Invite</Button>} /></div> },
+      ],
+    },
+    {
+      title: 'Theme slots',
+      note: 'The same state with no theme and with a slotted one — the icon wrapper becomes a 56px filled circle, the title tightens, the action row gains space.',
+      cols: 2,
+      items: [
+        { label: 'no theme', node: <div className="w-full"><EmptyState size="sm" icon={<Image size={24} />} title="No briefs yet" description="Briefs you create appear here." action={<Button size="sm">New brief</Button>} /></div> },
+        {
+          label: 'icon/title/action slots',
+          node: (
+            <div className="w-full">
+              <AmUiProvider
+                theme={{
+                  components: {
+                    EmptyState: {
+                      slots: {
+                        icon: 'flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft text-accent-text',
+                        title: 'text-[20px] font-bold tracking-[-0.02em]',
+                        action: 'mt-4',
+                      },
+                    },
+                  },
+                }}
+              >
+                <EmptyState size="sm" icon={<Image size={24} />} title="No briefs yet" description="Briefs you create appear here." action={<Button size="sm">New brief</Button>} />
+              </AmUiProvider>
+            </div>
+          ),
+        },
       ],
     },
     {

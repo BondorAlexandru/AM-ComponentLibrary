@@ -254,7 +254,7 @@ export const customisingEntry: DocEntry = {
       ],
     },
     {
-      title: 'Theme slots — components.<Name>.slots (0.4.4)',
+      title: 'Theme slots — components.<Name>.slots (0.4.4+)',
       rows: [
         { name: 'Modal', type: 'ModalSlot', note: 'scrim · panel · header · title · description · body · footer · close. Modal also reads defaultProps (e.g. closeIcon) and className (onto the panel).' },
         { name: 'Drawer', type: 'DrawerSlot', note: 'scrim · panel.' },
@@ -262,6 +262,9 @@ export const customisingEntry: DocEntry = {
         { name: 'SegmentedControl', type: 'SegmentedControlSlot', note: 'root · option · optionActive · indicator in both modes, plus pill…/boxed… prefixed copies that apply in one mode only.' },
         { name: 'Popover', type: 'PopoverSlot', note: 'panel · item · itemActive · label · separator (the last three are read by MenuItem/MenuLabel/MenuSeparator).' },
         { name: 'Dropdown', type: 'DropdownSlot', note: 'trigger · panel · option · optionActive (selected) · optionHighlighted (keyboard/hover).' },
+        { name: 'EmptyState', type: 'EmptyStateSlot', note: '0.4.5. root · chrome (only while the card is drawn) · icon · title · description · action. Also reads defaultProps (chrome, size) and className.' },
+        { name: 'Stat / Delta', type: 'StatSlot / DeltaSlot', note: '0.4.5. Stat: root · label · value · meta · hint. Delta: root · icon.' },
+        { name: 'ProgressBar / SegmentedBar', type: 'ProgressBarSlot / SegmentedBarSlot', note: '0.4.5. ProgressBar: root · labelRow · label · value · track · fill. SegmentedBar: track · segment.' },
         { name: 'useComponentSlots(name)', type: '(name) => Partial<Record<Slot, ClassValue>>', note: 'The hook the components use. Returns the theme’s slots for that component, or an empty object. For an app composing its own compound component on the same theme.' },
       ],
     },

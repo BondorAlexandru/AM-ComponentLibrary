@@ -16,6 +16,7 @@ import { formatNumber } from '../lib/format.js';
 import { ArrowDownRight, ArrowUpRight, Minus } from '../icons/index.js';
 import { DURATION, EASE, STAGGER, tween } from '../motion/tokens.js';
 import { AnimatedNumber, useMotionEnabled } from '../motion/components.js';
+import { useComponentSlots, withSlot } from '../theme.js';
 /**
  * Count a figure up only when it is a whole number.
  *
@@ -49,7 +50,8 @@ export function Delta({ value }) {
     const flat = value === 0;
     const Icon = flat ? Minus : up ? ArrowUpRight : ArrowDownRight;
     const color = flat ? "text-ink-3" : up ? "text-ok" : "text-danger-accent";
-    return (_jsxs("span", { className: `inline-flex items-center gap-0.5 text-xs font-medium ${color}`, children: [_jsx(Icon, { className: "w-3.5 h-3.5" }), Math.abs(value), "%"] }));
+    const slots = useComponentSlots('Delta');
+    return (_jsxs("span", { className: withSlot(`inline-flex items-center gap-0.5 text-xs font-medium ${color}`, slots.root), children: [_jsx(Icon, { className: withSlot("w-3.5 h-3.5", slots.icon) }), Math.abs(value), "%"] }));
 }
 export function KpiCard({ label, value, delta, hint, }) {
     return (_jsxs(Card, { padding: "none", className: "flex flex-col gap-2 pt-4 pb-[15px] px-[18px]", children: [_jsx("span", { className: "font-display text-[12px] tracking-[1.4px] uppercase text-ink-3", children: label }), _jsxs("div", { className: "flex items-end gap-2", children: [_jsx("span", { className: "font-display text-[27px] leading-none text-ink", children: _jsx(Figure, { value: value }) }), delta !== undefined && _jsx("span", { className: "mb-0.5", children: _jsx(Delta, { value: delta }) }), hint && _jsx("span", { className: "mb-0.5 text-xs text-ink-2 leading-none", children: hint })] })] }));
@@ -68,7 +70,8 @@ export function Stat({ label, value, hint, delta, size = 'md', className, }) {
         lg: 'text-[22px] tracking-[-0.02em]',
         xl: 'text-[28px] tracking-[-0.03em]',
     }[size];
-    return (_jsxs("div", { className: cn('min-w-0', className), children: [_jsx("p", { className: "text-ink-3 truncate text-[11px]", children: label }), _jsx("p", { className: cn('text-ink mt-0.5 leading-none font-bold tabular-nums', valueSize), children: _jsx(Figure, { value: value }) }), (hint || delta !== undefined) && (_jsxs("div", { className: "mt-1 flex items-center gap-1.5", children: [delta !== undefined && _jsx(Delta, { value: delta }), hint && _jsx("span", { className: "text-ink-3 text-[10.5px]", children: hint })] }))] }));
+    const slots = useComponentSlots('Stat');
+    return (_jsxs("div", { className: cn('min-w-0', slots.root, className), children: [_jsx("p", { className: withSlot('text-ink-3 truncate text-[11px]', slots.label), children: label }), _jsx("p", { className: cn('text-ink mt-0.5 leading-none font-bold tabular-nums', valueSize, slots.value), children: _jsx(Figure, { value: value }) }), (hint || delta !== undefined) && (_jsxs("div", { className: withSlot('mt-1 flex items-center gap-1.5', slots.meta), children: [delta !== undefined && _jsx(Delta, { value: delta }), hint && _jsx("span", { className: withSlot('text-ink-3 text-[10.5px]', slots.hint), children: hint })] }))] }));
 }
 /** Horizontal "bar list" — a labelled ranking with proportional fill bars. */
 export function BarList({ title, rows, emptyText = "No data yet", formatLabel, hrefBase, }) {
@@ -121,7 +124,8 @@ export function ProgressBar({ value, max = 100, tone = 'accent', size = 'md', la
     const pct = max <= 0 ? 0 : Math.min(100, Math.max(0, (value / max) * 100));
     const fill = { accent: 'bg-accent', ok: 'bg-ok', warn: 'bg-warn', danger: 'bg-danger-accent' }[tone];
     const enabled = useMotionEnabled();
-    return (_jsxs("div", { className: cn('min-w-0', className), children: [(label || showValue) && (_jsxs("div", { className: "mb-1.5 flex items-baseline justify-between gap-3", children: [label && _jsx("span", { className: "text-ink-2 truncate text-[12px]", children: label }), showValue && _jsxs("span", { className: "text-ink-3 shrink-0 text-[11.5px] tabular-nums", children: [Math.round(pct), "%"] })] })), _jsx("div", { role: "progressbar", "aria-valuenow": Math.round(pct), "aria-valuemin": 0, "aria-valuemax": 100, className: cn('bg-input w-full overflow-hidden rounded-pill', BAR_HEIGHT[size]), children: _jsx(motion.div, { className: cn('h-full rounded-pill', fill), initial: enabled ? { width: 0 } : false, animate: { width: `${pct}%` }, transition: tween('slow') }) })] }));
+    const slots = useComponentSlots('ProgressBar');
+    return (_jsxs("div", { className: cn('min-w-0', slots.root, className), children: [(label || showValue) && (_jsxs("div", { className: withSlot('mb-1.5 flex items-baseline justify-between gap-3', slots.labelRow), children: [label && _jsx("span", { className: withSlot('text-ink-2 truncate text-[12px]', slots.label), children: label }), showValue && _jsxs("span", { className: withSlot('text-ink-3 shrink-0 text-[11.5px] tabular-nums', slots.value), children: [Math.round(pct), "%"] })] })), _jsx("div", { role: "progressbar", "aria-valuenow": Math.round(pct), "aria-valuemin": 0, "aria-valuemax": 100, className: cn('bg-input w-full overflow-hidden rounded-pill', BAR_HEIGHT[size], slots.track), children: _jsx(motion.div, { className: cn('h-full rounded-pill', fill, slots.fill), initial: enabled ? { width: 0 } : false, animate: { width: `${pct}%` }, transition: tween('slow') }) })] }));
 }
 /**
  * A stacked composition bar: one track, many proportional segments. Campaigns
@@ -133,8 +137,11 @@ export function ProgressBar({ value, max = 100, tone = 'accent', size = 'md', la
  */
 export function SegmentedBar({ segments, size = 'md', className, }) {
     const total = segments.reduce((sum, s) => sum + Math.max(0, s.value), 0);
-    return (_jsx("div", { className: cn('bg-input flex w-full gap-0.5 overflow-hidden rounded-pill', BAR_HEIGHT[size], className), children: total === 0
+    const slots = useComponentSlots('SegmentedBar');
+    return (_jsx("div", { className: cn('bg-input flex w-full gap-0.5 overflow-hidden rounded-pill', BAR_HEIGHT[size], slots.track, className), children: total === 0
             ? null
-            : segments.map((s) => s.value <= 0 ? null : (_jsx("button", { type: "button", title: s.label, "aria-label": s.label, disabled: !s.onClick, onClick: s.onClick, style: { width: `${(s.value / total) * 100}%` }, className: cn('rounded-pill transition-opacity', s.onClick && 'hover:opacity-70', !s.onClick && 'cursor-default', s.muted && 'opacity-25', s.className ?? 'bg-accent') }, s.key))) }));
+            : segments.map((s) => s.value <= 0 ? null : (_jsx("button", { type: "button", title: s.label, "aria-label": s.label, disabled: !s.onClick, onClick: s.onClick, style: { width: `${(s.value / total) * 100}%` }, className: cn('rounded-pill transition-opacity', s.onClick && 'hover:opacity-70', !s.onClick && 'cursor-default', s.muted && 'opacity-25', 
+                // Default fill → theme slot → the segment's own class.
+                s.className == null ? 'bg-accent' : undefined, slots.segment, s.className) }, s.key))) }));
 }
 //# sourceMappingURL=Metrics.js.map

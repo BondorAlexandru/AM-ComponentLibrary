@@ -73,11 +73,30 @@ export type PopoverSlot = 'panel' | 'item' | 'itemActive' | 'label' | 'separator
  */
 export type DropdownSlot = 'trigger' | 'panel' | 'option' | 'optionActive' | 'optionHighlighted';
 /**
+ * Inner elements of `EmptyState`. `root` is the outer element in every case;
+ * `chrome` is added only while the surface card is drawn (`chrome` true).
+ * `icon` is the sized wrapper around the icon — the markup is the same at every
+ * size, so one slot covers sm/md/lg (its classes merge over the size's w/h).
+ */
+export type EmptyStateSlot = 'root' | 'chrome' | 'icon' | 'title' | 'description' | 'action';
+/** Inner elements of `ProgressBar`. `label`/`value` are the caption row's two halves. */
+export type ProgressBarSlot = 'root' | 'labelRow' | 'label' | 'value' | 'track' | 'fill';
+/** Inner elements of `Stat`. `meta` is the row holding the delta and the hint. */
+export type StatSlot = 'root' | 'label' | 'value' | 'meta' | 'hint';
+/** Inner elements of `Delta`. */
+export type DeltaSlot = 'root' | 'icon';
+/**
+ * Inner elements of `SegmentedBar`. `segment` sits after the default fill and
+ * before a segment's own `className`, which still wins.
+ */
+export type SegmentedBarSlot = 'track' | 'segment';
+/**
  * Type-only imports: erased at build time, so there is no runtime cycle even
  * though each primitive imports `useComponentTheme` from here.
  */
 import type { ButtonProps, IconButtonProps } from './primitives/Button.js';
 import type { ModalProps } from './primitives/Overlay.js';
+import type { EmptyStateProps } from './primitives/EmptyState.js';
 /**
  * App-level motion preferences.
  *
@@ -100,9 +119,11 @@ export interface AmUiTheme {
         Badge?: ComponentConfig<Record<string, unknown>>;
         Pill?: ComponentConfig<Record<string, unknown>>;
         Card?: ComponentConfig<Record<string, unknown>>;
-        EmptyState?: ComponentConfig<Record<string, unknown>>;
-        Stat?: ComponentConfig<Record<string, unknown>>;
-        ProgressBar?: ComponentConfig<Record<string, unknown>>;
+        EmptyState?: ComponentConfig<EmptyStateProps, EmptyStateSlot>;
+        Stat?: ComponentConfig<Record<string, unknown>, StatSlot>;
+        ProgressBar?: ComponentConfig<Record<string, unknown>, ProgressBarSlot>;
+        SegmentedBar?: ComponentConfig<Record<string, unknown>, SegmentedBarSlot>;
+        Delta?: ComponentConfig<Record<string, unknown>, DeltaSlot>;
         Tabs?: ComponentConfig<Record<string, unknown>, TabsSlot>;
         SegmentedControl?: ComponentConfig<Record<string, unknown>, SegmentedControlSlot>;
         Stepper?: ComponentConfig<Record<string, unknown>>;

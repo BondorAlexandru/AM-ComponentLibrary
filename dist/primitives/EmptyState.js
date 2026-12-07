@@ -9,7 +9,14 @@
 'use client';
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { cn } from '../lib/cn.js';
-export function EmptyState({ title, description, icon, action, className = '', size = 'md', chrome = true, }) {
+import { useComponentSlots, useComponentTheme, withSlot } from '../theme.js';
+export function EmptyState(inProps) {
+    // Routed through the theme (0.4.5) so an app can set `chrome`/`size` once, and
+    // read slots for the inner elements. With no theme both are no-ops and the
+    // markup is the CMS's, byte for byte.
+    const { props, className: themeClassName } = useComponentTheme('EmptyState', inProps);
+    const { title, description, icon, action, className = '', size = 'md', chrome = true, } = props;
+    const slots = useComponentSlots('EmptyState');
     const sizeClasses = {
         sm: 'py-8',
         md: 'py-12',
@@ -24,10 +31,10 @@ export function EmptyState({ title, description, icon, action, className = '', s
     return (_jsxs("div", { className: cn(`
         flex flex-col items-center justify-center
         text-center ${sizeClasses[size]}
-        ${chromeClasses}`, className), children: [icon && (_jsx("div", { className: `
+        ${chromeClasses}`, themeClassName, slots.root, chrome && slots.chrome, className), children: [icon && (_jsx("div", { className: withSlot(`
             ${iconSizes[size]}
             mb-4 text-ink-3
-          `, children: icon })), _jsx("h3", { className: "text-lg font-semibold tracking-tight text-ink mb-2", children: title }), description && (_jsx("p", { className: "text-sm text-ink-2 mb-4 max-w-md", children: description })), action && _jsx("div", { className: "mt-2", children: action })] }));
+          `, slots.icon), children: icon })), _jsx("h3", { className: withSlot('text-lg font-semibold tracking-tight text-ink mb-2', slots.title), children: title }), description && (_jsx("p", { className: withSlot('text-sm text-ink-2 mb-4 max-w-md', slots.description), children: description })), action && _jsx("div", { className: withSlot('mt-2', slots.action), children: action })] }));
 }
 // Default empty state icons
 export function EmptyDocumentsIcon({ className = '' }) {
